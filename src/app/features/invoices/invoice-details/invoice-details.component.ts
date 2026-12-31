@@ -15,7 +15,7 @@ import { AttachmentsComponent } from '../../../shared/components/attachments/att
 import { OnProgress } from '../../../core/http/upload';
 import { StatusMessageComponent } from '../../../shared/components/status-message/status-message.component';
 import { warehouseLabel } from '../../inventory/models/inventory.model';
-import { PRODUCT_UNIT_LABELS } from '../../products/models/product.model';
+import { unitLabel } from '../../products/models/product.model';
 import { AttachmentKind, DEFERRED_LABEL, InvoiceStatus, PAYMENT_METHOD_LABELS, PaymentMethod, belowList, isShort } from '../models/invoice.model';
 import { InvoiceService } from '../services/invoice.service';
 
@@ -25,6 +25,8 @@ import { InvoiceService } from '../services/invoice.service';
   templateUrl: './invoice-details.component.html',
 })
 export class InvoiceDetailsComponent {
+  /** False when the company turned المناديب off in الإعدادات. */
+  protected readonly hasReps = inject(AuthService).shows('reps');
   private readonly invoiceService = inject(InvoiceService);
 
   /** Route param, bound via withComponentInputBinding. */
@@ -33,7 +35,7 @@ export class InvoiceDetailsComponent {
   protected readonly Status = InvoiceStatus;
   protected readonly PaymentMethod = PaymentMethod;
   protected readonly methodLabels = PAYMENT_METHOD_LABELS;
-  protected readonly unitLabels = PRODUCT_UNIT_LABELS;
+  protected readonly unitLabel = unitLabel;
   protected readonly belowList = belowList;
   protected readonly isShort = isShort;
   protected readonly warehouseLabel = warehouseLabel;

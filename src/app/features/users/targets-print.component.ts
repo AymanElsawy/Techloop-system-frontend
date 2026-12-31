@@ -7,25 +7,11 @@ import { Observable, forkJoin, map } from 'rxjs';
 import { arabicDigits } from '../../shared/date.pipe';
 import { StatusMessageComponent } from '../../shared/components/status-message/status-message.component';
 import { DEFERRED_LABEL, PAYMENT_METHOD_LABELS, PaymentMethod } from '../invoices/models/invoice.model';
-import { Company } from '../documents/documents.model';
 import { DocumentsService } from '../documents/documents.service';
+import { ReportSheetComponent, SheetReport, printAs } from '../reports/report-sheet.component';
 import { TargetPeriod, TargetRow, UserService } from './user.service';
 
-interface Section {
-  title: string;
-  columns: string[];
-  rows: string[][];
-  total?: string[]; // last row, bold
-}
-
-interface Report {
-  title: string;
-  subtitle: string;
-  period: string; // "شهر سبتمبر ٢٠٢٦" / "سنة ٢٠٢٦"
-  summary: [string, string][];
-  sections: Section[];
-  signatures: [string, string];
-}
+const NOTE = 'صافي المبيعات = الفواتير − المرتجعات. التحصيل = المدفوع في الفواتير + التحصيلات، من غير الشيكات المرتدة.';
 
 /**
  * /targets/print?month=YYYY-MM|year=YYYY[&rep=id]: A4 targets & commission report for a month or a year,
@@ -33,7 +19,7 @@ interface Report {
  */
 @Component({
   selector: 'app-targets-print',
-  imports: [RouterLink, StatusMessageComponent],
+  imports: [ReportSheetComponent, RouterLink, StatusMessageComponent],
   templateUrl: './targets-print.component.html',
 })
 export class TargetsPrintComponent {
@@ -62,15 +48,7 @@ export class TargetsPrintComponent {
 
   protected print(asPdf: boolean): void {
     const data = this.doc.value();
-    const title = document.title;
-    // The browser uses the page title as the PDF file name.
-    if (asPdf && data) document.title = `${data.report.title} ${data.report.subtitle} ${data.report.period}`;
-    window.print();
-    document.title = title;
-  }
-
-  protected companyLines(c: Company): string[] {
-    return [c.address, c.phone && `تليفون: ${c.phone}`].filter((l): l is string => !!l);
+    printAs(asPdf && data ? `${data.report.title} ${data.report.subtitle} ${data.report.period}` : null);
   }
 
   private money = (n: number) => formatCurrency(n, this.locale, 'ج.م.', 'EGP', '1.0-2');
@@ -83,7 +61,7 @@ export class TargetsPrintComponent {
   private method = (m: PaymentMethod | null, chequeStatus: string | null) =>
     (m ? PAYMENT_METHOD_LABELS[m] : DEFERRED_LABEL) + (chequeStatus === 'BOUNCED' ? ' (شيك مرتد - غير محسوب)' : '');
 
-  private allReport(period: TargetPeriod): Observable<Report> {
+  private allReport(period: TargetPeriod): Observable<SheetReport> {
     return this.users.getTargets(period).pipe(
       map(({ reps }) => {
         const sum = (f: (r: TargetRow) => number) => reps.reduce((s, r) => s + f(r), 0);
@@ -115,13 +93,14 @@ export class TargetsPrintComponent {
               total: ['', 'الإجمالي', '', this.money(sum((r) => r.netSales)), '', '', this.money(sum((r) => r.collected)), '', this.money(sum((r) => r.commission))],
             },
           ],
+          note: NOTE,
           signatures: ['إعداد', 'اعتماد الإدارة'],
         };
       }),
     );
   }
 
-  private repReport(id: string, period: TargetPeriod): Observable<Report> {
+  private repReport(id: string, period: TargetPeriod): Observable<SheetReport> {
     return this.users.getRepTargets(id, period).pipe(
       map(({ rep: r, invoices, returns, collections }) => ({
         title: 'تقرير مندوب',
@@ -137,12 +116,12 @@ export class TargetsPrintComponent {
         sections: [
           {
             title: 'التارجت والعمولة',
-            columns: ['البند', 'التارجت', 'المحقق', 'الإنجاز', 'نسبة العمولة', 'العمولة'],
+            columns: ['البند', 'التارجت', 'المحقق', 'الإنجاز', 'العمولة'],
             rows: [
-              ['صافي المبيعات', this.target(r.salesGoal), this.money(r.netSales), this.pct(r.salesProgress)],
-              ['التحصيل', this.target(r.collectionGoal), this.money(r.collected), this.pct(r.collectionProgress)],
+              ['صافي المبيعات', this.target(r.salesGoal), this.money(r.netSales), this.pct(r.salesProgress), ''],
+              ['التحصيل', this.target(r.collectionGoal), this.money(r.collected), this.pct(r.collectionProgress), ''],
             ],
-            total: ['الإجمالي', '', '', '', '', this.money(r.commission)],
+            total: ['الإجمالي', '', '', '', this.money(r.commission)],
           },
           {
             title: 'فواتير البيع',
@@ -184,6 +163,7 @@ export class TargetsPrintComponent {
             ]),
           },
         ],
+        note: NOTE,
         signatures: ['توقيع المندوب', 'اعتماد الإدارة'],
       })),
     );

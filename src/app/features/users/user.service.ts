@@ -7,7 +7,6 @@ import { ApiResponse, Page, PageParams } from '../../core/models/api-response';
 import { getPage } from '../../shared/paged';
 import { User, UserRole } from '../../core/auth/auth.models';
 import { PaymentMethod } from '../invoices/models/invoice.model';
-import { ProductUnit } from '../products/models/product.model';
 import { VisitPurpose, VisitStatus } from '../visits/models/visit.model';
 
 export interface ManagedUser extends User {
@@ -75,7 +74,7 @@ export interface RepTargetReport {
   expenses: { id: string; number: number; amount: number; category: string | null; notes: string | null; depositStatus: string | null; createdAt: string }[];
   /** Right now, not for the period: */
   warehouse: { id: string; name: string } | null;
-  custody: { id: string; quantity: number; product: { id: string; name: string; code: string; unit: ProductUnit; price: number } }[];
+  custody: { id: string; quantity: number; product: { id: string; name: string; code: string; unit: string | null; price: number } }[];
   cashBox: { total: number; cash: number; expenses: number; count: number };
   governorates: string[];
 }

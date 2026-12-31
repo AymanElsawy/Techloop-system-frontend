@@ -7,7 +7,7 @@ import { DatePipe } from '../../shared/date.pipe';
 import { PagerComponent } from '../../shared/components/pager/pager.component';
 import { StatusMessageComponent } from '../../shared/components/status-message/status-message.component';
 import { DEFERRED_LABEL, PAYMENT_METHOD_LABELS } from '../invoices/models/invoice.model';
-import { PRODUCT_UNIT_LABELS } from '../products/models/product.model';
+import { unitLabel } from '../products/models/product.model';
 import {
   VISIT_PURPOSE_LABELS,
   VISIT_STATUS_CLASSES,
@@ -78,7 +78,7 @@ export class RepDetailComponent {
 
   protected readonly payment = (method: keyof typeof PAYMENT_METHOD_LABELS | null) =>
     method ? PAYMENT_METHOD_LABELS[method] : DEFERRED_LABEL;
-  protected readonly unitLabels = PRODUCT_UNIT_LABELS;
+  protected readonly unitLabel = unitLabel;
   protected readonly purposeLabels = VISIT_PURPOSE_LABELS;
   protected readonly statusLabels = VISIT_STATUS_LABELS;
   protected readonly statusClasses = VISIT_STATUS_CLASSES;

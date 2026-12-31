@@ -1,12 +1,15 @@
 <section class="space-y-6">
   <div class="flex flex-wrap items-center justify-between gap-3">
     <h1 class="text-2xl font-bold">التقارير</h1>
-    <!-- العملاء / الموردين have their own export (all, or the one shown) -->
-    @if (tab() !== 'customers' && tab() !== 'suppliers') {
-      <button type="button" class="btn-primary" [disabled]="exporting()" (click)="export()">
-        {{ exporting() ? 'جاري التصدير...' : 'تصدير Excel' }}
-      </button>
-    }
+    <div class="flex flex-wrap gap-2">
+      <a routerLink="/reports/year-closing" class="btn-outline">تقفيل السنة المالية</a>
+      <!-- العملاء / الموردين have their own export (all, or the one shown) -->
+      @if (tab() !== 'customers' && tab() !== 'suppliers') {
+        <button type="button" class="btn-primary" [disabled]="exporting()" (click)="export()">
+          {{ exporting() ? 'جاري التصدير...' : 'تصدير Excel' }}
+        </button>
+      }
+    </div>
   </div>
 
   <div class="flex flex-wrap gap-2" role="tablist">
@@ -98,7 +101,7 @@
           </table>
         </div>
         <p class="text-xs text-stormy-teal">
-          الربح = صافي المبيعات − التكلفة (متوسط سعر الشراء وقت البيع). المرتجعات بتتحسب على المندوب اللي باع.
+          الربح = صافي المبيعات − التكلفة (متوسط سعر الشراء وقت البيع).{{ hasReps ? ' المرتجعات بتتحسب على المندوب اللي باع.' : '' }}
           @if (hasMissingCost(s.rows)) {
             <span class="text-vibrant-coral-400">* فيه أصناف اتباعت من غير سعر شراء، فتكلفتها محسوبة صفر.</span>
           }

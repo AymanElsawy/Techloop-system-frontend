@@ -74,7 +74,7 @@
         </dd>
       </div>
       <div>
-        <dt class="text-sm text-stormy-teal">المندوب</dt>
+        <dt class="text-sm text-stormy-teal">{{ hasReps ? 'المندوب' : 'بواسطة' }}</dt>
         <dd class="mt-1 font-semibold">{{ inv.createdBy.name }}</dd>
       </div>
       <div>
@@ -105,7 +105,7 @@
         <tbody class="divide-y divide-stormy-teal-900">
           @for (item of inv.items; track item.product) {
             <tr>
-              <td class="px-4 py-3">{{ item.name }}{{ item.unit ? ' (' + unitLabels[item.unit] + ')' : '' }}</td>
+              <td class="px-4 py-3">{{ item.name }}{{ item.unit ? ' (' + unitLabel(item.unit) + ')' : '' }}</td>
               <td class="whitespace-nowrap px-4 py-3">
                 {{ item.unitPrice | currency: 'EGP' : 'symbol' : '1.0-2' }}
                 @if (isManager && belowList(item); as diff) {

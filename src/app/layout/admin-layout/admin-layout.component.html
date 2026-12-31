@@ -38,13 +38,6 @@
             <path stroke-linecap="round" stroke-linejoin="round" [attr.d]="item.icon" />
           </svg>
           {{ item.label }}
-          @if (item.path === '/notifications' && unread()) {
-            <span
-              class="ms-auto rounded-full bg-vibrant-coral-400 px-2 py-0.5 text-xs font-bold text-white"
-              [attr.aria-label]="unread() + ' غير مقروء'"
-              >{{ unread() }}</span
-            >
-          }
         </a>
       }
     </nav>
@@ -76,7 +69,7 @@
           </svg>
         </button>
         <span
-          class="flex size-9 items-center justify-center rounded-full bg-stormy-teal-900 text-sm font-bold text-stormy-teal-400"
+          class="hidden size-9 items-center justify-center rounded-full sm:flex bg-stormy-teal-900 text-sm font-bold text-stormy-teal-400"
           aria-hidden="true"
           >{{ user()?.name?.charAt(0) }}</span
         >
@@ -86,6 +79,34 @@
         </div>
       </div>
       <div class="flex items-center gap-2">
+        <button
+          type="button"
+          popovertarget="notifications"
+          class="btn-outline relative w-11 px-0"
+          title="الإشعارات"
+          [attr.aria-label]="unread() ? 'الإشعارات، ' + unread() + ' غير مقروء' : 'الإشعارات'"
+        >
+          <svg
+            class="mx-auto size-5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 00-4-5.7V5a2 2 0 10-4 0v.3A6 6 0 006 11v3.2a2 2 0 01-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
+            />
+          </svg>
+          @if (unread()) {
+            <span
+              class="absolute -end-1.5 -top-1.5 min-w-5 rounded-full bg-vibrant-coral-400 px-1 text-center text-xs leading-5 font-bold text-white"
+              >{{ unread() }}</span
+            >
+          }
+        </button>
         <button
           type="button"
           class="btn-outline w-11 px-0"
@@ -98,6 +119,21 @@
         <button type="button" class="btn-outline" (click)="logout()">تسجيل الخروج</button>
       </div>
     </header>
+
+    <!-- Native popover: closes on Esc or a click outside. Any button with popovertarget="notifications" opens it. -->
+    <div
+      #panel
+      id="notifications"
+      popover
+      role="dialog"
+      aria-label="الإشعارات"
+      (toggle)="notificationsOpen.set($any($event).newState === 'open')"
+      class="inset-auto end-4 top-[4.5rem] w-[min(24rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-stormy-teal-900 bg-surface p-0 text-yale-blue shadow-lg md:end-8"
+    >
+      @if (notificationsOpen()) {
+        <app-notification-list (opened)="panel.hidePopover()" />
+      }
+    </div>
 
     <!-- The dashboard uses the full width on big screens. -->
     <main

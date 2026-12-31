@@ -9,7 +9,7 @@ import { DatePipe } from '../../../shared/date.pipe';
 import { StatusMessageComponent } from '../../../shared/components/status-message/status-message.component';
 import { InventoryTabsComponent } from '../../inventory/inventory-tabs/inventory-tabs.component';
 import { warehouseLabel } from '../../inventory/models/inventory.model';
-import { PRODUCT_UNIT_LABELS } from '../../products/models/product.model';
+import { unitLabel } from '../../products/models/product.model';
 import { Invoice, shortProducts } from '../models/invoice.model';
 import { InvoiceService } from '../services/invoice.service';
 
@@ -53,7 +53,7 @@ import { InvoiceService } from '../services/invoice.service';
             <tbody class="divide-y divide-stormy-teal-900">
               @for (p of needed(); track $index) {
                 <tr>
-                  <td class="px-4 py-2">{{ p.name }}{{ p.unit ? ' (' + unitLabels[p.unit] + ')' : '' }}</td>
+                  <td class="px-4 py-2">{{ p.name }}{{ p.unit ? ' (' + unitLabel(p.unit) + ')' : '' }}</td>
                   <td class="px-4 py-2">{{ warehouseLabel(p.warehouse) }}</td>
                   <td class="px-4 py-2 font-semibold tabular-nums">{{ p.quantity }}</td>
                   <td class="px-4 py-2 tabular-nums">{{ p.available }}</td>
@@ -108,7 +108,7 @@ export class ShortInvoicesComponent {
 
   /** A warehouse rep can't open invoices. */
   protected readonly isManager = inject(AuthService).hasRole(UserRole.OWNER, UserRole.ADMIN);
-  protected readonly unitLabels = PRODUCT_UNIT_LABELS;
+  protected readonly unitLabel = unitLabel;
   protected readonly warehouseLabel = warehouseLabel;
   protected readonly invoices = rxResource({ stream: () => this.service.getShortInvoices() });
   /** From a product's "تغطية" button on a warehouse page: only its invoices from that warehouse. */

@@ -7,7 +7,7 @@ import { UserRole } from '../../../core/auth/auth.models';
 import { AuthService } from '../../../core/auth/auth.service';
 import { httpErrorMessage } from '../../../core/http/http-error';
 import { StatusMessageComponent } from '../../../shared/components/status-message/status-message.component';
-import { PRODUCT_UNIT_LABELS } from '../../products/models/product.model';
+import { unitLabel } from '../../products/models/product.model';
 import { totalQuantity, warehouseLabel } from '../models/inventory.model';
 import { InventoryService } from '../services/inventory.service';
 import { InventoryTabsComponent } from '../inventory-tabs/inventory-tabs.component';
@@ -19,12 +19,14 @@ import { InventoryTabsComponent } from '../inventory-tabs/inventory-tabs.compone
   templateUrl: './inventory-home.component.html',
 })
 export class InventoryHomeComponent {
+  /** False when the company turned المناديب off in الإعدادات. */
+  protected readonly hasReps = inject(AuthService).shows('reps');
   private readonly inventory = inject(InventoryService);
 
   private readonly auth = inject(AuthService);
   protected readonly isAdmin = this.auth.hasRole(UserRole.OWNER, UserRole.ADMIN);
   protected readonly isManager = this.auth.hasRole(UserRole.OWNER, UserRole.ADMIN, UserRole.WAREHOUSE_REP);
-  protected readonly unitLabels = PRODUCT_UNIT_LABELS;
+  protected readonly unitLabel = unitLabel;
   protected readonly totalQuantity = totalQuantity;
   protected readonly warehouseLabel = warehouseLabel;
 

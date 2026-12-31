@@ -1,5 +1,4 @@
 import { PersonRef } from '../customers/models/customer.model';
-import { ProductUnit } from '../products/models/product.model';
 
 export enum ReturnStatus {
   PENDING = 'PENDING',
@@ -25,7 +24,7 @@ export interface SalesReturn {
   /** Goods went to this rep's custody; null = the warehouse's main stock. */
   rep: PersonRef | null;
   warehouse: { id: string; name: string };
-  items: { product: string; name: string; unit: ProductUnit | null; unitPrice: number; quantity: number; bonusQuantity?: number; total: number }[];
+  items: { product: string; name: string; unit: string | null; unitPrice: number; quantity: number; bonusQuantity?: number; total: number }[];
   total: number;
   notes: string | null;
   status: ReturnStatus;

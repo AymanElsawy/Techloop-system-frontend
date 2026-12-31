@@ -4,7 +4,7 @@ import { CanActivateFn, Router, Routes } from '@angular/router';
 import { UserRole } from './core/auth/auth.models';
 import { AuthService } from './core/auth/auth.service';
 import { authGuard, guestGuard } from './core/auth/auth.guard';
-import { roleGuard, roleGuardTo } from './core/auth/role.guard';
+import { roleGuard, roleGuardTo, tabGuard } from './core/auth/role.guard';
 import { AdminLayoutComponent } from './layout/admin-layout/admin-layout.component';
 
 const NOT_WAREHOUSE_REP = [UserRole.OWNER, UserRole.ADMIN, UserRole.SALES_REP];
@@ -63,18 +63,21 @@ export const routes: Routes = [
       {
         path: 'visits',
         title: 'الزيارات',
+        canActivate: [tabGuard('visits')],
         loadComponent: () =>
           import('./features/visits/visit-list/visit-list.component').then((m) => m.VisitListComponent),
       },
       {
         path: 'visits/new',
         title: 'زيارة جديدة',
+        canActivate: [tabGuard('visits')],
         loadComponent: () =>
           import('./features/visits/visit-form/visit-form.component').then((m) => m.VisitFormComponent),
       },
       {
         path: 'visits/:id',
         title: 'تفاصيل الزيارة',
+        canActivate: [tabGuard('visits')],
         loadComponent: () =>
           import('./features/visits/visit-details/visit-details.component').then((m) => m.VisitDetailsComponent),
       },
@@ -117,6 +120,7 @@ export const routes: Routes = [
       {
         path: 'inventory/requests',
         title: 'طلبات العهدة',
+        canActivate: [tabGuard('reps')],
         loadComponent: () =>
           import('./features/inventory/custody-requests/custody-requests.component').then((m) => m.CustodyRequestsComponent),
       },
@@ -210,7 +214,7 @@ export const routes: Routes = [
       {
         path: 'suppliers',
         title: 'الموردين',
-        canActivate: [roleGuard(UserRole.OWNER, UserRole.ADMIN)],
+        canActivate: [tabGuard('suppliers'), roleGuard(UserRole.OWNER, UserRole.ADMIN)],
         loadComponent: () =>
           import('./features/suppliers/supplier-list/supplier-list.component').then((m) => m.SupplierListComponent),
       },
@@ -239,16 +243,22 @@ export const routes: Routes = [
       {
         path: 'documents',
         title: 'الفواتير',
-        canActivate: [roleGuard(UserRole.OWNER, UserRole.ADMIN)],
+        canActivate: [tabGuard('documents'), roleGuard(UserRole.OWNER, UserRole.ADMIN)],
         loadComponent: () =>
           import('./features/documents/document-list/document-list.component').then((m) => m.DocumentListComponent),
       },
       {
-        path: 'company',
+        path: 'settings/company',
         title: 'بيانات الشركة',
         canActivate: [roleGuard(UserRole.OWNER, UserRole.ADMIN)],
         loadComponent: () =>
           import('./features/documents/company-form/company-form.component').then((m) => m.CompanyFormComponent),
+      },
+      {
+        path: 'settings',
+        title: 'الإعدادات',
+        canActivate: [roleGuard(UserRole.OWNER, UserRole.ADMIN)],
+        loadComponent: () => import('./features/settings/settings.component').then((m) => m.SettingsComponent),
       },
       {
         path: 'documents/purchases/new',
@@ -267,6 +277,7 @@ export const routes: Routes = [
       {
         path: 'treasury',
         title: 'الخزنة',
+        canActivate: [tabGuard('treasury')],
         loadComponent: () =>
           import('./features/treasury/treasury-home/treasury-home.component').then((m) => m.TreasuryHomeComponent),
       },
@@ -280,7 +291,7 @@ export const routes: Routes = [
       {
         path: 'treasury/handover/:repId',
         title: 'استلام من مندوب',
-        canActivate: [roleGuard(UserRole.OWNER, UserRole.ADMIN)],
+        canActivate: [tabGuard('reps'), roleGuard(UserRole.OWNER, UserRole.ADMIN)],
         loadComponent: () =>
           import('./features/treasury/handover-form/handover-form.component').then((m) => m.HandoverFormComponent),
       },
@@ -293,13 +304,7 @@ export const routes: Routes = [
           ),
       },
       {
-        path: 'notifications',
-        title: 'الإشعارات',
-        loadComponent: () =>
-          import('./features/notifications/notification-list.component').then((m) => m.NotificationListComponent),
-      },
-      {
-        path: 'users',
+        path: 'settings/users',
         title: 'المستخدمون',
         canActivate: [roleGuard(UserRole.OWNER, UserRole.ADMIN)],
         loadComponent: () => import('./features/users/user-list.component').then((m) => m.UserListComponent),
@@ -307,8 +312,14 @@ export const routes: Routes = [
       {
         path: 'reports',
         title: 'التقارير',
-        canActivate: [roleGuard(UserRole.OWNER, UserRole.ADMIN)],
+        canActivate: [tabGuard('reports'), roleGuard(UserRole.OWNER, UserRole.ADMIN)],
         loadComponent: () => import('./features/reports/reports.component').then((m) => m.ReportsComponent),
+      },
+      {
+        path: 'reports/year-closing',
+        title: 'تقفيل السنة المالية',
+        canActivate: [tabGuard('reports'), roleGuard(UserRole.OWNER, UserRole.ADMIN)],
+        loadComponent: () => import('./features/reports/year-closing.component').then((m) => m.YearClosingComponent),
       },
       {
         path: 'reports/:kind/:id/statement', // kind: customers | suppliers
@@ -320,19 +331,19 @@ export const routes: Routes = [
       {
         path: 'targets',
         title: 'المناديب',
-        canActivate: [roleGuard(UserRole.OWNER, UserRole.ADMIN)],
+        canActivate: [tabGuard('reps'), roleGuard(UserRole.OWNER, UserRole.ADMIN)],
         loadComponent: () => import('./features/users/targets.component').then((m) => m.TargetsComponent),
       },
       {
         path: 'targets/print',
         title: 'طباعة تقرير التارجت',
-        canActivate: [roleGuard(UserRole.OWNER, UserRole.ADMIN)],
+        canActivate: [tabGuard('reps'), roleGuard(UserRole.OWNER, UserRole.ADMIN)],
         loadComponent: () => import('./features/users/targets-print.component').then((m) => m.TargetsPrintComponent),
       },
       {
         path: 'targets/:id',
         title: 'المندوب',
-        canActivate: [roleGuard(UserRole.OWNER, UserRole.ADMIN)],
+        canActivate: [tabGuard('reps'), roleGuard(UserRole.OWNER, UserRole.ADMIN)],
         loadComponent: () => import('./features/users/rep-detail.component').then((m) => m.RepDetailComponent),
       },
       {
@@ -342,7 +353,7 @@ export const routes: Routes = [
         loadComponent: () => import('./features/audit-log/audit-log.component').then((m) => m.AuditLogComponent),
       },
       {
-        path: 'users/new',
+        path: 'settings/users/new',
         title: 'مستخدم جديد',
         canActivate: [roleGuard(UserRole.OWNER, UserRole.ADMIN)],
         loadComponent: () => import('./features/users/user-form.component').then((m) => m.UserFormComponent),

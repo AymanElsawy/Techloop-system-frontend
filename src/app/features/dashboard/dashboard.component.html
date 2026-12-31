@@ -7,11 +7,15 @@
     <div class="flex flex-wrap gap-2">
       @if (isManager) {
         <a routerLink="/documents/purchases/new" class="btn-outline">وارد من مورد</a>
-        <a routerLink="/treasury" class="btn-outline">الخزنة</a>
+        @if (shows('treasury')) {
+          <a routerLink="/treasury" class="btn-outline">الخزنة</a>
+        }
       } @else {
         <a routerLink="/customers" class="btn-outline">العملاء</a>
       }
-      <a routerLink="/visits/new" class="btn-primary">زيارة جديدة</a>
+      @if (shows('visits')) {
+        <a routerLink="/visits/new" class="btn-primary">زيارة جديدة</a>
+      }
       <button
         type="button"
         class="btn-outline"
@@ -72,7 +76,7 @@
               }
             </p>
           </a>
-          @if (d.treasury; as t) {
+          @if (shows('treasury') && d.treasury; as t) {
             <a
               routerLink="/treasury"
               class="card keep-colors bg-yale-blue text-white dark:border-prussian-blue-600 dark:bg-prussian-blue-400 transition hover:opacity-95"
@@ -93,7 +97,7 @@
               </ul>
             </a>
           }
-          @if (d.cashBox; as c) {
+          @if (shows('treasury') && d.cashBox; as c) {
             <a
               routerLink="/treasury"
               class="card keep-colors bg-yale-blue text-white dark:border-prussian-blue-600 dark:bg-prussian-blue-400 transition hover:opacity-95"
@@ -146,7 +150,7 @@
           </div>
           @if (hasAlerts()) {
             <ul class="divide-y divide-stormy-teal-900">
-              @if ((d.treasury?.withReps ?? 0) > 0) {
+              @if (shows('treasury') && (d.treasury?.withReps ?? 0) > 0) {
                 <li>
                   <a
                     routerLink="/treasury"
@@ -206,14 +210,17 @@
               }
               @if (isManager && d.returns?.pending) {
                 <li>
-                  <a
-                    routerLink="/documents"
-                    [queryParams]="{ type: 'SALE_RETURN' }"
-                    class="flex items-center justify-between gap-3 px-4 py-3 hover:bg-alabaster-grey-900"
-                  >
-                    <p class="font-semibold">{{ d.returns!.pending }} مرتجع مستني الموافقة</p>
-                    <span class="text-stormy-teal" aria-hidden="true">‹</span>
-                  </a>
+                  @if (shows('documents')) {
+                    <a routerLink="/documents" [queryParams]="{ type: 'SALE_RETURN' }" class="flex items-center justify-between gap-3 px-4 py-3 hover:bg-alabaster-grey-900">
+                      <p class="font-semibold">{{ d.returns!.pending }} مرتجع مستني الموافقة</p>
+                      <span class="text-stormy-teal" aria-hidden="true">‹</span>
+                    </a>
+                  } @else {
+                    <button type="button" popovertarget="notifications" class="w-full text-start flex items-center justify-between gap-3 px-4 py-3 hover:bg-alabaster-grey-900">
+                      <p class="font-semibold">{{ d.returns!.pending }} مرتجع مستني الموافقة</p>
+                      <span class="text-stormy-teal" aria-hidden="true">‹</span>
+                    </button>
+                  }
                 </li>
               }
               @if (d.invoices?.short) {
@@ -268,7 +275,7 @@
           <div class="flex h-28 items-end gap-1" dir="ltr">
             @for (day of chart(); track day.day) {
               <div
-                class="group flex h-full flex-1 flex-col justify-end"
+                class="group flex h-full min-w-0 flex-1 flex-col justify-end"
                 [title]="
                   'يوم ' +
                   day.label +
@@ -288,7 +295,8 @@
                     [style.height.%]="day.collectedPct"
                   ></div>
                 </div>
-                <span class="mt-1 text-center text-[10px] text-stormy-teal">{{ day.label }}</span>
+                <!-- Every 5th day only: 31 numbers don't fit a narrow card. -->
+                <span class="mt-1 h-4 self-center text-[10px] text-stormy-teal">{{ $first || ($index + 1) % 5 === 0 ? day.label : '' }}</span>
               </div>
             }
           </div>
@@ -296,7 +304,7 @@
       </div>
 
       <!-- Lists: empty ones are hidden -->
-      <div class="grid items-start gap-4 lg:grid-cols-2">
+      <div class="grid items-start gap-4 lg:grid-cols-2 lg:*:only:col-span-2">
         @if (topReps(); as reps) {
           <div class="card p-0">
             <div
@@ -361,7 +369,7 @@
           </div>
         }
 
-        @if (d.visits.list.length) {
+        @if (shows('visits') && d.visits.list.length) {
           <div class="card p-0">
             <div
               class="flex items-center justify-between border-b border-stormy-teal-900 px-4 py-3"

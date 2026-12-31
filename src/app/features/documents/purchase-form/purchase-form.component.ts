@@ -6,7 +6,7 @@ import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 
 import { httpErrorMessage } from '../../../core/http/http-error';
-import { PRODUCT_UNIT_LABELS, Product, ProductUnit } from '../../products/models/product.model';
+import { PRODUCT_UNIT_LABELS, Product, unitLabel } from '../../products/models/product.model';
 import { ProductService } from '../../products/services/product.service';
 import { SupplierService } from '../../suppliers/services/supplier.service';
 import { InventoryService } from '../../inventory/services/inventory.service';
@@ -38,8 +38,8 @@ export class PurchaseFormComponent implements OnInit {
   private readonly productService = inject(ProductService);
   private readonly supplierService = inject(SupplierService);
 
-  protected readonly units = Object.values(ProductUnit);
-  protected readonly unitLabels = PRODUCT_UNIT_LABELS;
+  protected readonly units = Object.values(PRODUCT_UNIT_LABELS);
+  protected readonly unitLabel = unitLabel;
 
   protected readonly warehouses = rxResource({
     stream: () =>
@@ -204,7 +204,7 @@ export class PurchaseFormComponent implements OnInit {
       unitCost: [null as number | null, [Validators.required, Validators.min(0)]],
       // New product only.
       price: [null as number | null, Validators.min(0)],
-      unit: [null as ProductUnit | null],
+      unit: [''],
     });
   }
 
@@ -248,7 +248,7 @@ export class PurchaseFormComponent implements OnInit {
           return {
             ...(p
               ? { productId: p.id }
-              : { newProduct: { name: i.name.trim(), price: Number(i.price), unit: i.unit } }),
+              : { newProduct: { name: i.name.trim(), price: Number(i.price), unit: i.unit.trim() || null } }),
             ...(s.isNew ? { newSupplier: { name: s.name } } : { supplierId: s.id }),
             quantity: Number(i.quantity),
             unitCost: Number(i.unitCost),

@@ -10,6 +10,11 @@ export const PRODUCT_UNIT_LABELS: Record<ProductUnit, string> = {
   [ProductUnit.CARTON]: 'كرتونة',
 };
 
+/** Arabic name of a standard unit; any other unit is shown as typed. */
+export function unitLabel(unit: string | null | undefined): string {
+  return PRODUCT_UNIT_LABELS[unit as ProductUnit] ?? unit ?? '';
+}
+
 /** Products expiring within this many days are flagged. */
 export const EXPIRY_WARNING_DAYS = 90;
 
@@ -17,7 +22,8 @@ export interface Product {
   id: string;
   name: string;
   code: string | null;
-  unit: ProductUnit | null;
+  /** A ProductUnit code, or any other unit as typed. */
+  unit: string | null;
   /** سعر الليستة: only the default price on a new invoice line. */
   price: number;
   /** Total stock across all warehouses and rep custody (read-only, computed by the API). */

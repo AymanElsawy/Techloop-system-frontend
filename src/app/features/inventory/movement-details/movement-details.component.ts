@@ -41,10 +41,12 @@ import { InventoryService } from '../services/inventory.service';
             <dt class="text-sm text-stormy-teal">المخزن</dt>
             <dd class="mt-1 font-semibold">{{ m.warehouse?.name ?? '—' }}{{ m.toWarehouse ? ' ← ' + m.toWarehouse.name : '' }}</dd>
           </div>
-          <div>
-            <dt class="text-sm text-stormy-teal">المندوب</dt>
-            <dd class="mt-1 font-semibold">{{ m.rep?.name ?? '—' }}</dd>
-          </div>
+          @if (hasReps || m.rep) {
+            <div>
+              <dt class="text-sm text-stormy-teal">المندوب</dt>
+              <dd class="mt-1 font-semibold">{{ m.rep?.name ?? '—' }}</dd>
+            </div>
+          }
           <div>
             <dt class="text-sm text-stormy-teal">التاريخ</dt>
             <dd class="mt-1 font-semibold">{{ m.createdAt | date: 'd MMMM y, h:mm a' }}</dd>
@@ -84,6 +86,8 @@ import { InventoryService } from '../services/inventory.service';
 })
 export class MovementDetailsComponent {
   private readonly inventory = inject(InventoryService);
+  /** False when the company turned المناديب off in الإعدادات. */
+  protected readonly hasReps = inject(AuthService).shows('reps');
 
   /** Route param, bound via withComponentInputBinding. */
   readonly id = input.required<string>();

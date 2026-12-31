@@ -124,7 +124,7 @@
                   @for (o of options(); track o.id) {
                     @if (!isTaken(o.id, i)) {
                       <option [value]="o.id">
-                        {{ o.name }}{{ o.unit ? ' (' + unitLabels[o.unit] + ')' : '' }} — المتاح
+                        {{ o.name }}{{ o.unit ? ' (' + unitLabel(o.unit) + ')' : '' }} — المتاح
                         {{ o.available }}
                       </option>
                     }

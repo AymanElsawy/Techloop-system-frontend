@@ -3,6 +3,7 @@ import { CurrencyPipe, DatePipe, DecimalPipe, PercentPipe } from '@angular/commo
 import { RouterLink } from '@angular/router';
 import { rxResource } from '@angular/core/rxjs-interop';
 
+import { AuthService } from '../../core/auth/auth.service';
 import { httpErrorMessage } from '../../core/http/http-error';
 import { StatusMessageComponent } from '../../shared/components/status-message/status-message.component';
 import { DEFERRED_LABEL, PAYMENT_METHOD_LABELS, PaymentMethod } from '../invoices/models/invoice.model';
@@ -208,7 +209,7 @@ const LINE_LINKS: Partial<Record<ReportLine['kind'], string>> = {
             </table>
           </div>
           @if (isCustomers()) {
-            <p class="text-xs text-stormy-teal">الفلوس اللي مع المندوب بتتخصم من الرصيد على طول. الشيك المرتد مش محسوب في المدفوع.</p>
+            <p class="text-xs text-stormy-teal">{{ hasReps ? 'الفلوس اللي مع المندوب بتتخصم من الرصيد على طول. ' : '' }}الشيك المرتد مش محسوب في المدفوع.</p>
           }
         }
       }
@@ -260,7 +261,7 @@ const LINE_LINKS: Partial<Record<ReportLine['kind'], string>> = {
               </tbody>
             </table>
           </div>
-          <p class="text-xs text-stormy-teal">دوس على اسم العميل عشان تشوف تقريره بالتفصيل. الرصيد الحالي هو رصيد النهارده بعد خصم الفلوس اللي مع المندوب (موجب = عليه).</p>
+          <p class="text-xs text-stormy-teal">دوس على اسم العميل عشان تشوف تقريره بالتفصيل. الرصيد الحالي هو رصيد النهارده{{ hasReps ? ' بعد خصم الفلوس اللي مع المندوب' : '' }} (موجب = عليه).</p>
         }
       } @else if (asSuppliers(l); as s) {
         <div class="grid grid-cols-2 gap-4 lg:grid-cols-3">
@@ -309,6 +310,8 @@ const LINE_LINKS: Partial<Record<ReportLine['kind'], string>> = {
 })
 export class PartyReportsComponent {
   private readonly reports = inject(ReportsService);
+  /** False when the company turned المناديب off in الإعدادات. */
+  protected readonly hasReps = inject(AuthService).shows('reps');
 
   readonly kind = input.required<PartyKind>();
   protected readonly isCustomers = computed(() => this.kind() === 'customers');

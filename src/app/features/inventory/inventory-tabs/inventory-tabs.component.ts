@@ -26,12 +26,13 @@ import { AuthService } from '../../../core/auth/auth.service';
   `,
 })
 export class InventoryTabsComponent {
-  private readonly isManager = inject(AuthService).hasRole(UserRole.OWNER, UserRole.ADMIN, UserRole.WAREHOUSE_REP);
+  private readonly auth = inject(AuthService);
+  private readonly isManager = this.auth.hasRole(UserRole.OWNER, UserRole.ADMIN, UserRole.WAREHOUSE_REP);
 
   protected readonly tabs = [
     { label: this.isManager ? 'المخازن' : 'عهدتي', path: '/inventory', exact: true },
     { label: 'الأصناف', path: '/inventory/products', exact: false },
-    { label: 'طلبات العهدة', path: '/inventory/requests', exact: false },
+    ...(this.auth.shows('reps') ? [{ label: 'طلبات العهدة', path: '/inventory/requests', exact: false }] : []),
     ...(this.isManager ? [{ label: 'تغطية فواتير', path: '/inventory/cover', exact: false }] : []),
     { label: 'سجل الحركات', path: '/inventory/movements', exact: false },
   ];

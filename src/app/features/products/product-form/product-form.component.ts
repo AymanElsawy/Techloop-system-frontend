@@ -6,8 +6,9 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 
+import { AuthService } from '../../../core/auth/auth.service';
 import { httpErrorMessage } from '../../../core/http/http-error';
-import { PRODUCT_UNIT_LABELS, ProductInput, ProductUnit } from '../models/product.model';
+import { PRODUCT_UNIT_LABELS, ProductInput, unitLabel } from '../models/product.model';
 import { ProductService } from '../services/product.service';
 import { SupplierPickerComponent } from '../../suppliers/supplier-picker/supplier-picker.component';
 import { InventoryService } from '../../inventory/services/inventory.service';
@@ -21,6 +22,8 @@ const WHOLE_NUMBER = /^\d+$/;
   templateUrl: './product-form.component.html',
 })
 export class ProductFormComponent implements OnInit {
+  /** False when the company turned المناديب off in الإعدادات. */
+  protected readonly hasReps = inject(AuthService).shows('reps');
   private readonly productService = inject(ProductService);
   private readonly router = inject(Router);
   private readonly inventory = inject(InventoryService);
@@ -28,14 +31,14 @@ export class ProductFormComponent implements OnInit {
   /** Route param; set only in edit mode. */
   readonly id = input<string>();
 
-  protected readonly units = Object.values(ProductUnit);
-  protected readonly unitLabels = PRODUCT_UNIT_LABELS;
+  protected readonly units = Object.values(PRODUCT_UNIT_LABELS);
 
   protected readonly form = inject(NonNullableFormBuilder).group({
     name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(120)]],
     price: [null as number | null, [Validators.required, Validators.min(0)]],
     lastCost: [null as number | null, [Validators.required, Validators.min(0)]],
-    unit: ['' as ProductUnit | ''],
+    /** Shown and typed in Arabic; the API turns a standard unit into its code. */
+    unit: [''],
     supplierId: [''],
     code: [''],
     minQuantity: [null as number | null, [Validators.min(0), Validators.pattern(WHOLE_NUMBER)]],
@@ -88,7 +91,7 @@ export class ProductFormComponent implements OnInit {
           name: p.name,
           price: p.price,
           lastCost: p.lastCost ?? null,
-          unit: p.unit ?? '',
+          unit: unitLabel(p.unit),
           supplierId: p.supplier?.id ?? '',
           code: p.code ?? '',
           minQuantity: p.minQuantity,
@@ -117,7 +120,7 @@ export class ProductFormComponent implements OnInit {
     const data: ProductInput = {
       ...v,
       price: v.price!,
-      unit: v.unit || null,
+      unit: v.unit.trim() || null,
       supplierId: v.supplierId || null,
       expiryDate: v.expiryDate || null,
       ...(!id && { stock: { warehouseId, quantity: quantity!, unitCost: v.lastCost!, paidAmount: paidAmount ?? undefined } }),

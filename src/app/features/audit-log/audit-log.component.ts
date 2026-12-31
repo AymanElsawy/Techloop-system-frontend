@@ -4,6 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 
 import { environment } from '../../../environments/environment';
+import { AuthService } from '../../core/auth/auth.service';
 import { DatePipe } from '../../shared/date.pipe';
 import { PagerComponent } from '../../shared/components/pager/pager.component';
 import { StatusMessageComponent } from '../../shared/components/status-message/status-message.component';
@@ -20,7 +21,9 @@ export type AuditEntity =
   | 'CUSTOMER'
   | 'SUPPLIER'
   | 'PRODUCT'
-  | 'USER';
+  | 'USER'
+  | 'COMMISSION'
+  | 'YEAR_CLOSING';
 
 /** One line of سجل العمليات; names, labels and values are snapshots from that moment. */
 export interface AuditLog {
@@ -60,6 +63,8 @@ export const AUDIT_ENTITY_LABELS: Record<AuditEntity, string> = {
   SUPPLIER: 'مورد',
   PRODUCT: 'صنف',
   USER: 'مستخدم',
+  COMMISSION: 'عمولة مندوب',
+  YEAR_CLOSING: 'تقفيل سنة',
 };
 
 function link(a: AuditLog): string[] | null {
@@ -84,7 +89,11 @@ function link(a: AuditLog): string[] | null {
     case 'PRODUCT':
       return ['/inventory/products', a.docId, 'edit'];
     case 'USER':
-      return ['/users'];
+      return ['/settings/users'];
+    case 'COMMISSION':
+      return ['/targets', a.docId];
+    case 'YEAR_CLOSING':
+      return ['/reports/year-closing'];
   }
 }
 
@@ -171,7 +180,10 @@ export class AuditLogComponent {
 
   protected readonly actionLabels = ACTION_LABELS;
   protected readonly entityLabels = AUDIT_ENTITY_LABELS;
-  protected readonly entities = Object.keys(AUDIT_ENTITY_LABELS) as AuditEntity[];
+  private readonly hasReps = inject(AuthService).shows('reps');
+  protected readonly entities = (Object.keys(AUDIT_ENTITY_LABELS) as AuditEntity[]).filter(
+    (e) => this.hasReps || e !== 'COMMISSION',
+  );
   protected readonly link = link;
 
   protected readonly entity = signal<AuditEntity | ''>('');

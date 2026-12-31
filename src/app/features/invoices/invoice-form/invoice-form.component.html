@@ -47,6 +47,25 @@
             <p class="text-sm">عهدتك أولاً، والباقي من مخزن <span class="font-semibold">{{ name }}</span>.</p>
           </div>
         }
+        @if (canPickRep) {
+          <div>
+            <label for="sales-rep" class="form-label">المندوب</label>
+            <select id="sales-rep" formControlName="salesRepId" class="form-input" aria-describedby="sales-rep-hint">
+              <option value="">بدون مندوب</option>
+              @for (rep of salesReps.hasValue() ? salesReps.value() : []; track rep.id) {
+                <option [value]="rep.id">{{ rep.name }}</option>
+              }
+            </select>
+            <p id="sales-rep-hint" class="mt-1 text-xs text-stormy-teal">
+              @if (salesReps.error()) {
+                تعذر تحميل المناديب.
+                <button type="button" class="underline" (click)="salesReps.reload()">إعادة المحاولة</button>
+              } @else {
+                الفاتورة تتحسب في مبيعات المندوب وتارجته. البضاعة من المخزن المختار، والمدفوع يدخل الخزنة.
+              }
+            </p>
+          </div>
+        }
       </div>
       @if (noWarehouse()) {
         <p role="alert" class="rounded-lg bg-vibrant-coral-900 px-3 py-2 text-sm text-vibrant-coral-300">
@@ -63,13 +82,13 @@
         <div formArrayName="items" class="space-y-4">
           @for (row of items.controls; track row; let i = $index) {
             <div [formGroupName]="i" class="grid gap-3 rounded-lg border border-stormy-teal-900 p-3 sm:grid-cols-12 sm:items-end">
-              <div [class]="canDiscount() ? 'sm:col-span-3' : 'sm:col-span-4'">
+              <div [class]="canDiscount() ? 'sm:col-span-5' : 'sm:col-span-7'">
                 <label [for]="'product-' + i" class="form-label">الصنف</label>
                 <select [id]="'product-' + i" formControlName="productId" class="form-input">
                   <option value="" disabled>اختر الصنف</option>
                   @for (p of products.value() ?? []; track p.id) {
                     @if (!isTaken(p.id, i)) {
-                      <option [value]="p.id">{{ p.name }}{{ p.unit ? ' (' + unitLabels[p.unit] + ')' : '' }}</option>
+                      <option [value]="p.id">{{ p.name }}{{ p.unit ? ' (' + unitLabel(p.unit) + ')' : '' }}</option>
                     }
                   }
                 </select>
@@ -82,9 +101,6 @@
                 <label [for]="'price-' + i" class="form-label">سعر البيع</label>
                 <input [id]="'price-' + i" type="number" min="0" step="0.01" inputmode="decimal" formControlName="unitPrice" class="form-input" dir="ltr"
                   [placeholder]="lines()[i]?.product?.price ?? ''" />
-                @if (lines()[i]?.product; as p) {
-                  <p class="mt-1 text-xs text-stormy-teal">الليستة: {{ p.price | currency: 'EGP' : 'symbol' : '1.0-2' }}</p>
-                }
               </div>
               @if (canDiscount()) {
                 <div class="sm:col-span-2">
@@ -93,18 +109,19 @@
                     [placeholder]="customerDiscount()" [attr.aria-invalid]="(lines()[i]?.discount ?? 0) > maxDiscount()" />
                 </div>
               }
-              <div [class]="canDiscount() ? 'text-sm sm:col-span-2' : 'text-sm sm:col-span-3'">
-                @if (lines()[i]?.product; as p) {
-                  <p class="text-stormy-teal">سعر البيع: {{ lines()[i].price | currency: 'EGP' : 'symbol' : '1.0-2' }}{{ lines()[i].discount ? ' − ' + lines()[i].discount + '%' : '' }}</p>
-                  <p class="font-semibold">الإجمالي: {{ lines()[i].total | currency: 'EGP' : 'symbol' : '1.0-2' }}</p>
-                }
-              </div>
               <div class="sm:col-span-1">
                 @if (items.length > 1) {
                   <button type="button" class="text-sm text-stormy-teal hover:underline" (click)="removeItem(i)"
                     [attr.aria-label]="'حذف السطر ' + (i + 1)">حذف</button>
                 }
               </div>
+              @if (lines()[i]?.product; as p) {
+                <div class="flex flex-wrap gap-x-6 gap-y-1 text-sm text-stormy-teal sm:col-span-12">
+                  <p>الليستة: {{ p.price | currency: 'EGP' : 'symbol' : '1.0-2' }}</p>
+                  <p>سعر البيع: {{ lines()[i].price | currency: 'EGP' : 'symbol' : '1.0-2' }}{{ lines()[i].discount ? ' − ' + lines()[i].discount + '%' : '' }}</p>
+                  <p class="font-semibold text-yale-blue">الإجمالي: {{ lines()[i].total | currency: 'EGP' : 'symbol' : '1.0-2' }}</p>
+                </div>
+              }
               @if (lines()[i]?.product && stock.hasValue()) {
                 @if (lines()[i].overStock) {
                   <p class="rounded-lg bg-soft-apricot-800 px-3 py-2 text-sm text-soft-apricot-200 sm:col-span-12" role="status">
@@ -164,12 +181,12 @@
         }
         @if (overdue() > 0 && isManager) {
           <p class="rounded-lg bg-soft-apricot-800 px-3 py-2 text-sm text-soft-apricot-200" role="status">
-            العميل عليه متأخرات {{ overdue() | currency: 'EGP' : 'symbol' : '1.0-2' }}. المندوب مش هيقدر يبيعله آجل.
+            العميل عليه متأخرات {{ overdue() | currency: 'EGP' : 'symbol' : '1.0-2' }}.{{ hasReps ? ' المندوب مش هيقدر يبيعله آجل.' : '' }}
           </p>
         }
         @if (pendingCustomer() && isManager) {
           <p class="rounded-lg bg-soft-apricot-800 px-3 py-2 text-sm text-soft-apricot-200" role="status">
-            العميل لسه مستني الموافقة. المندوب مش هيقدر يبيعله آجل.
+            العميل لسه مستني الموافقة.{{ hasReps ? ' المندوب مش هيقدر يبيعله آجل.' : '' }}
           </p>
         }
         @if (pendingCustomer() && !isManager) {

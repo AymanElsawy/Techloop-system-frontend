@@ -7,7 +7,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { StatusMessageComponent } from '../../../shared/components/status-message/status-message.component';
 import { MovementType } from '../../inventory/models/inventory.model';
 import { InventoryService } from '../../inventory/services/inventory.service';
-import { PRODUCT_UNIT_LABELS, purchaseHistory } from '../models/product.model';
+import { purchaseHistory, unitLabel } from '../models/product.model';
 import { ProductService } from '../services/product.service';
 
 /** /inventory/products/:id — a product's purchase history from every supplier, with average prices (managers only). */
@@ -26,7 +26,7 @@ import { ProductService } from '../services/product.service';
           <div>
             <h1 class="text-2xl font-bold">{{ p.name }}</h1>
             <p class="text-sm text-stormy-teal">
-              {{ p.unit ? unitLabels[p.unit] : '' }}{{ p.unit && p.code ? ' · ' : '' }}<span dir="ltr">{{ p.code }}</span>
+              {{ p.unit ? unitLabel(p.unit) : '' }}{{ p.unit && p.code ? ' · ' : '' }}<span dir="ltr">{{ p.code }}</span>
               {{ (p.unit || p.code) && p.manufacturer ? ' · ' : '' }}{{ p.manufacturer }}
             </p>
           </div>
@@ -162,7 +162,7 @@ export class ProductPurchasesComponent {
   /** Route param, bound via withComponentInputBinding. */
   readonly id = input.required<string>();
 
-  protected readonly unitLabels = PRODUCT_UNIT_LABELS;
+  protected readonly unitLabel = unitLabel;
 
   protected readonly product = rxResource({
     params: () => this.id(),

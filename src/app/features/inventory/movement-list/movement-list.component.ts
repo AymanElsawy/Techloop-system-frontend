@@ -20,6 +20,8 @@ import { InventoryTabsComponent } from '../inventory-tabs/inventory-tabs.compone
   templateUrl: './movement-list.component.html',
 })
 export class MovementListComponent {
+  /** False when the company turned المناديب off in الإعدادات. */
+  protected readonly hasReps = inject(AuthService).shows('reps');
   private readonly inventory = inject(InventoryService);
 
   /** Query params (links from the warehouse page). */
@@ -29,7 +31,9 @@ export class MovementListComponent {
   protected readonly isManager = inject(AuthService).hasRole(UserRole.OWNER, UserRole.ADMIN);
   /** Custody papers are printed by the warehouse side; a sales rep only sees the data. */
   protected readonly canPrint = !inject(AuthService).hasRole(UserRole.SALES_REP);
-  protected readonly types = Object.values(MovementType);
+  protected readonly types = Object.values(MovementType).filter(
+    (t) => this.hasReps || (t !== MovementType.ISSUE && t !== MovementType.RETURN),
+  );
   /** Movement types that are printable documents of their own; sales print their invoice. */
   protected readonly printType: Partial<Record<MovementType, string>> = !this.canPrint ? {} : {
     [MovementType.RECEIVE]: 'PURCHASE',

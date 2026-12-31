@@ -38,10 +38,13 @@ export class DocumentListComponent {
   private readonly userService = inject(UserService);
   private readonly supplierService = inject(SupplierService);
 
-  protected readonly isManager = inject(AuthService).hasRole(UserRole.OWNER, UserRole.ADMIN);
-  /** Reps never see purchases or supplier returns. */
+  private readonly auth = inject(AuthService);
+  protected readonly isManager = this.auth.hasRole(UserRole.OWNER, UserRole.ADMIN);
+  /** Reps never see purchases or supplier returns; a company without reps has no custody papers or handovers. */
   protected readonly types = Object.values(DocumentType).filter(
-    (t) => this.isManager || (t !== DocumentType.PURCHASE && t !== DocumentType.SUPPLIER_RETURN),
+    (t) =>
+      (this.isManager || (t !== DocumentType.PURCHASE && t !== DocumentType.SUPPLIER_RETURN)) &&
+      (this.auth.shows('reps') || ![DocumentType.ISSUE, DocumentType.RETURN, DocumentType.DEPOSIT].includes(t)),
   );
   protected readonly typeLabels = DOCUMENT_TYPE_LABELS;
   protected readonly typeClasses = DOCUMENT_TYPE_CLASSES;

@@ -35,7 +35,13 @@
 
       <datalist id="purchase-products">
         @for (p of products.value() ?? []; track p.id) {
-          <option [value]="p.name">{{ p.unit ? unitLabels[p.unit] : '' }}</option>
+          <option [value]="p.name">{{ unitLabel(p.unit) }}</option>
+        }
+      </datalist>
+
+      <datalist id="purchase-units">
+        @for (u of units; track u) {
+          <option [value]="u"></option>
         }
       </datalist>
 
@@ -148,12 +154,15 @@
                     </div>
                     <div>
                       <label [for]="'unit-' + i" class="form-label">الوحدة</label>
-                      <select [id]="'unit-' + i" formControlName="unit" class="form-input">
-                        <option [ngValue]="null">بدون</option>
-                        @for (u of units; track u) {
-                          <option [ngValue]="u">{{ unitLabels[u] }}</option>
-                        }
-                      </select>
+                      <input
+                        [id]="'unit-' + i"
+                        formControlName="unit"
+                        list="purchase-units"
+                        maxlength="40"
+                        class="form-input"
+                        autocomplete="off"
+                        placeholder="اختار أو اكتب الوحدة"
+                      />
                     </div>
                   </div>
                 }

@@ -25,6 +25,8 @@ import { CountDialogComponent } from '../count-dialog/count-dialog.component';
   templateUrl: './treasury-home.component.html',
 })
 export class TreasuryHomeComponent {
+  /** False when the company turned المناديب off in الإعدادات. */
+  protected readonly hasReps = inject(AuthService).shows('reps');
   private readonly treasury = inject(TreasuryService);
 
   protected readonly isManager = inject(AuthService).hasRole(UserRole.OWNER, UserRole.ADMIN);

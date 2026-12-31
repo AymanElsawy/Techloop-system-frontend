@@ -1,4 +1,3 @@
-import { ProductUnit } from '../../products/models/product.model';
 
 export enum MovementType {
   RECEIVE = 'RECEIVE',
@@ -64,7 +63,7 @@ export interface StockProduct {
   id: string;
   name: string;
   code: string | null;
-  unit: ProductUnit | null;
+  unit: string | null;
   price: number;
   minQuantity: number | null;
   isActive: boolean;
@@ -140,7 +139,7 @@ export interface MovementFilters {
  */
 export interface PurchaseItemInput {
   productId?: string;
-  newProduct?: { name: string; price: number; unit: ProductUnit | null };
+  newProduct?: { name: string; price: number; unit: string | null };
   supplierId?: string;
   newSupplier?: { name: string };
   quantity: number;

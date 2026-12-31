@@ -64,10 +64,12 @@
                 <dt class="text-xs text-stormy-teal">الكمية في المخزن</dt>
                 <dd class="text-xl font-bold tabular-nums">{{ w.totalQuantity }}</dd>
               </div>
-              <div>
-                <dt class="text-xs text-stormy-teal">المناديب</dt>
-                <dd class="text-xl font-bold tabular-nums">{{ w.repsCount }}</dd>
-              </div>
+              @if (hasReps) {
+                <div>
+                  <dt class="text-xs text-stormy-teal">المناديب</dt>
+                  <dd class="text-xl font-bold tabular-nums">{{ w.repsCount }}</dd>
+                </div>
+              }
             </dl>
           </a>
         }
@@ -112,7 +114,7 @@
                       <td class="px-4 py-2.5">
                         {{ row.product.name }}
                         @if (row.product.unit) {
-                          <span class="text-xs text-stormy-teal">({{ unitLabels[row.product.unit] }})</span>
+                          <span class="text-xs text-stormy-teal">({{ unitLabel(row.product.unit) }})</span>
                         }
                       </td>
                       <td class="px-4 py-2.5 font-semibold">

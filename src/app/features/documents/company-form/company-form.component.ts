@@ -3,6 +3,7 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { DecimalPipe } from '@angular/common';
 import { DatePipe } from '../../../shared/date.pipe';
 import { rxResource } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 import { of } from 'rxjs';
 
 import { UserRole } from '../../../core/auth/auth.models';
@@ -13,10 +14,10 @@ import { StatusMessageComponent } from '../../../shared/components/status-messag
 import { Backup, Company } from '../documents.model';
 import { DocumentsService } from '../documents.service';
 
-/** /company — details printed on every document. Managers only. */
+/** /settings/company — details printed on every document. Managers only. */
 @Component({
   selector: 'app-company-form',
-  imports: [DatePipe, DecimalPipe, ImageUploadComponent, ReactiveFormsModule, StatusMessageComponent],
+  imports: [DatePipe, DecimalPipe, ImageUploadComponent, ReactiveFormsModule, RouterLink, StatusMessageComponent],
   templateUrl: './company-form.component.html',
 })
 export class CompanyFormComponent {

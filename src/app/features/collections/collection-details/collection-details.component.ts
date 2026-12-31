@@ -23,6 +23,8 @@ import { CollectionService } from '../services/collection.service';
   templateUrl: './collection-details.component.html',
 })
 export class CollectionDetailsComponent {
+  /** False when the company turned المناديب off in الإعدادات. */
+  protected readonly hasReps = inject(AuthService).shows('reps');
   private readonly collectionService = inject(CollectionService);
 
   /** Route param, bound via withComponentInputBinding. */

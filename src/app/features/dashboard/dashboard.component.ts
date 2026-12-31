@@ -8,7 +8,7 @@ import { map } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../../core/models/api-response';
-import { UserRole } from '../../core/auth/auth.models';
+import { HideableTab, UserRole } from '../../core/auth/auth.models';
 import { AuthService } from '../../core/auth/auth.service';
 import { StatusMessageComponent } from '../../shared/components/status-message/status-message.component';
 import { TargetBarComponent } from '../../shared/components/target-bar/target-bar.component';
@@ -134,6 +134,8 @@ export class DashboardComponent {
   private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthService);
 
+  /** Tabs turned off in الإعدادات lose their shortcuts here too. */
+  protected readonly shows = (tab: HideableTab) => this.auth.shows(tab);
   protected readonly isManager = this.auth.hasRole(UserRole.OWNER, UserRole.ADMIN);
   protected readonly userName = computed(() => this.auth.currentUser()?.name ?? '');
   protected readonly today = new Date();
@@ -197,7 +199,7 @@ export class DashboardComponent {
   /** Best 5 reps by sales; the full list is on /targets. Null hides the card (reps, or no active reps). */
   protected readonly topReps = computed(() => {
     const reps = this.data.value()?.reps;
-    return reps?.length ? [...reps].sort((a, b) => b.sales - a.sales).slice(0, 5) : null;
+    return this.shows('reps') && reps?.length ? [...reps].sort((a, b) => b.sales - a.sales).slice(0, 5) : null;
   });
 
   protected readonly repsWithCash = computed(
@@ -219,7 +221,7 @@ export class DashboardComponent {
     const d = this.data.value();
     return (
       !!d &&
-      ((d.treasury?.withReps ?? 0) > 0 ||
+      ((this.shows('treasury') && (d.treasury?.withReps ?? 0) > 0) ||
         d.cheques.length > 0 ||
         (this.isManager && d.customers.pendingApproval > 0) ||
         (this.isManager && (d.returns?.pending ?? 0) > 0) ||

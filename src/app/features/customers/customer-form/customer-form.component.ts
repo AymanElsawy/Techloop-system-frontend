@@ -24,6 +24,8 @@ import { CustomerService } from '../services/customer.service';
   templateUrl: './customer-form.component.html',
 })
 export class CustomerFormComponent implements OnInit {
+  /** False when the company turned المناديب off in الإعدادات. */
+  protected readonly hasReps = inject(AuthService).shows('reps');
   private readonly customerService = inject(CustomerService);
   private readonly router = inject(Router);
 

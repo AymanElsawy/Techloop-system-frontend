@@ -5,7 +5,7 @@ import { Observable, catchError, firstValueFrom, map, of, tap } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../models/api-response';
-import { LoginRequest, LoginResponse, User, UserRole } from './auth.models';
+import { HideableTab, LoginRequest, LoginResponse, User, UserRole } from './auth.models';
 
 // ponytail: token in localStorage (readable by XSS); move to HttpOnly cookie before production.
 const TOKEN_KEY = 'accessToken';
@@ -60,6 +60,16 @@ export class AuthService {
   hasRole(...roles: UserRole[]): boolean {
     const user = this.user();
     return !!user && roles.includes(user.role);
+  }
+
+  /** False when the company turned this tab off in الإعدادات. */
+  shows(tab: HideableTab): boolean {
+    return !this.user()?.hiddenTabs?.includes(tab);
+  }
+
+  /** After الإعدادات is saved: the sidebar follows the session user. */
+  setHiddenTabs(hiddenTabs: HideableTab[]): void {
+    this.user.update((user) => user && { ...user, hiddenTabs });
   }
 
   /** Called once at startup: validates a stored token via /auth/me. */

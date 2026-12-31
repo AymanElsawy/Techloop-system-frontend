@@ -39,12 +39,12 @@
         </div>
         <div>
           <label for="unit" class="form-label">الوحدة</label>
-          <select id="unit" formControlName="unit" class="form-input">
-            <option value="">بدون</option>
+          <input id="unit" formControlName="unit" list="product-units" maxlength="40" class="form-input" autocomplete="off" placeholder="اختار أو اكتب الوحدة" />
+          <datalist id="product-units">
             @for (u of units; track u) {
-              <option [value]="u">{{ unitLabels[u] }}</option>
+              <option [value]="u"></option>
             }
-          </select>
+          </datalist>
         </div>
       </div>
 
@@ -117,7 +117,7 @@
         @if (id()) {
           <label class="flex cursor-pointer items-center gap-2 text-sm sm:col-span-2">
             <input type="checkbox" formControlName="isActive" class="size-4 accent-stormy-teal" />
-            صنف نشط (الصنف الموقوف لا يظهر للمناديب)
+            صنف نشط ({{ hasReps ? 'الصنف الموقوف لا يظهر للمناديب' : 'الصنف الموقوف لا يظهر في البيع' }})
           </label>
         }
       </fieldset>

@@ -6,7 +6,7 @@ import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 
 import { httpErrorMessage } from '../../../core/http/http-error';
-import { PRODUCT_UNIT_LABELS, ProductUnit } from '../../products/models/product.model';
+import { unitLabel } from '../../products/models/product.model';
 import { SupplierService } from '../../suppliers/services/supplier.service';
 import { ManualMovement, MOVEMENT_TYPE_LABELS, MovementType } from '../models/inventory.model';
 import { InventoryService } from '../services/inventory.service';
@@ -14,7 +14,7 @@ import { InventoryService } from '../services/inventory.service';
 interface Option {
   id: string;
   name: string;
-  unit: ProductUnit | null;
+  unit: string | null;
   available: number;
 }
 
@@ -47,7 +47,7 @@ export class StockMoveFormComponent implements OnInit {
 
   protected readonly MovementType = MovementType;
   protected readonly typeLabels = MOVEMENT_TYPE_LABELS;
-  protected readonly unitLabels = PRODUCT_UNIT_LABELS;
+  protected readonly unitLabel = unitLabel;
   protected readonly isTransfer = computed(() => this.kind() === MovementType.TRANSFER);
   protected readonly isSupplierReturn = computed(() => this.kind() === MovementType.SUPPLIER_RETURN);
   protected readonly needsRep = computed(() => !this.isTransfer() && !this.isSupplierReturn());

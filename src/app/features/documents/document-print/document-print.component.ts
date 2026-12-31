@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Observable, forkJoin, map } from 'rxjs';
 
+import { AuthService } from '../../../core/auth/auth.service';
 import { StatusMessageComponent } from '../../../shared/components/status-message/status-message.component';
 import { InvoiceService } from '../../invoices/services/invoice.service';
 import { CollectionService } from '../../collections/services/collection.service';
@@ -13,7 +14,7 @@ import { ReturnsService } from '../../returns/returns.service';
 import { ReturnStatus } from '../../returns/returns.model';
 import { DEFERRED_LABEL, InvoiceStatus, PAYMENT_METHOD_LABELS, PaymentMethod, isShort } from '../../invoices/models/invoice.model';
 import { CollectionStatus } from '../../collections/models/collection.model';
-import { PRODUCT_UNIT_LABELS } from '../../products/models/product.model';
+import { unitLabel } from '../../products/models/product.model';
 import { Company, DOCUMENT_TYPE_LABELS, DocumentType, detailsLink } from '../documents.model';
 import { DocumentsService } from '../documents.service';
 
@@ -44,6 +45,7 @@ export class DocumentPrintComponent {
   readonly id = input.required<string>();
 
   private readonly locale = inject(LOCALE_ID);
+  private readonly hasReps = inject(AuthService).shows('reps');
   private readonly documents = inject(DocumentsService);
   private readonly invoices = inject(InvoiceService);
   private readonly collections = inject(CollectionService);
@@ -107,7 +109,7 @@ export class DocumentPrintComponent {
               lines: [i.customer.name, [i.customer.city, i.customer.governorate].filter(Boolean).join(' - '), i.customer.phone ?? ''].filter(Boolean),
             },
             meta: [
-              ['المندوب / البائع', i.createdBy?.name ?? '—'],
+              [this.hasReps ? 'المندوب / البائع' : 'البائع', i.createdBy?.name ?? '—'],
               ['المخزن', i.warehouse?.name ?? '—'],
               ...this.payment(i.paymentMethod, i.chequeNumber, i.chequeDueDate),
               ...(i.dueDate ? [['تاريخ استحقاق الباقي', this.day(i.dueDate)] as [string, string]] : []),
@@ -125,7 +127,7 @@ export class DocumentPrintComponent {
             rows: i.items.map((it, n) => [
               String(n + 1),
               it.name,
-              it.unit ? PRODUCT_UNIT_LABELS[it.unit] : '—',
+              unitLabel(it.unit) || '—',
               this.num(it.quantity),
               ...(isShort(i) ? [it.shortQuantity ? this.num(it.shortQuantity) : '—'] : []),
               this.money(it.unitPrice),
@@ -140,7 +142,7 @@ export class DocumentPrintComponent {
               ['المتبقي', this.money(i.remaining)],
             ],
             notes: i.notes,
-            signatures: ['توقيع المستلم (العميل)', 'توقيع المندوب'],
+            signatures: ['توقيع المستلم (العميل)', this.hasReps ? 'توقيع المندوب' : 'توقيع البائع'],
           })),
         );
       case DocumentType.SALE_RETURN:
@@ -176,14 +178,13 @@ export class DocumentPrintComponent {
               },
               meta: [
                 ['من فاتورة بيع رقم', r.invoice.invoiceNumber],
-                ['سجّله', r.createdBy?.name ?? '—'],
                 ['البضاعة رجعت', r.rep ? `عهدة ${r.rep.name}` : `مخزن ${r.warehouse.name}`],
               ],
               columns: ['#', 'الصنف', 'الوحدة', 'الكمية', 'سعر البيع', 'الإجمالي'],
               rows: r.items.map((it, n) => [
                 String(n + 1),
                 it.name,
-                it.unit ? PRODUCT_UNIT_LABELS[it.unit] : '—',
+                unitLabel(it.unit) || '—',
                 this.num(it.quantity),
                 this.money(it.unitPrice),
                 this.money(it.total),
@@ -265,7 +266,6 @@ export class DocumentPrintComponent {
                 : { label: type === DocumentType.ISSUE ? 'صُرف إلى المندوب' : 'مرتجع من المندوب', lines: [m.rep?.name ?? '—'] },
               meta: [
                 ['المخزن', m.warehouse?.name ?? '—'],
-                ['بواسطة', m.createdBy?.name ?? '—'],
               ],
               columns: purchase ? ['#', 'الصنف', 'الكمية', 'سعر الشراء', 'الإجمالي'] : ['#', 'الصنف', 'الكمية'],
               rows: m.items.map((it, n) =>

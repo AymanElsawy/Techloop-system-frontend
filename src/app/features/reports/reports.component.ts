@@ -5,6 +5,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { of } from 'rxjs';
 
 import { httpErrorMessage } from '../../core/http/http-error';
+import { AuthService } from '../../core/auth/auth.service';
 import { StatusMessageComponent } from '../../shared/components/status-message/status-message.component';
 import { GROUP_LABELS, GroupBy, ReportsService, SalesRow } from './reports.service';
 import { PartyReportsComponent } from './party-reports.component';
@@ -21,11 +22,13 @@ const isoDay = (d: Date) => d.toLocaleDateString('en-CA');
   templateUrl: './reports.component.html',
 })
 export class ReportsComponent {
+  /** False when the company turned المناديب off in الإعدادات. */
+  protected readonly hasReps = inject(AuthService).shows('reps');
   private readonly reports = inject(ReportsService);
 
   protected readonly tab = signal<'sales' | 'aging' | 'purchases' | 'customers' | 'suppliers'>('sales');
   protected readonly groupLabels = GROUP_LABELS;
-  protected readonly groups = Object.keys(GROUP_LABELS) as GroupBy[];
+  protected readonly groups = (Object.keys(GROUP_LABELS) as GroupBy[]).filter((g) => this.hasReps || g !== 'rep');
 
   private readonly now = new Date();
   protected readonly groupBy = signal<GroupBy>('product');

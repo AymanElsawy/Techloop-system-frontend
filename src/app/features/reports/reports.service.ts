@@ -4,6 +4,7 @@ import { Observable, map } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../../core/models/api-response';
+import { PaymentMethod } from '../invoices/models/invoice.model';
 
 export type GroupBy = 'product' | 'governorate' | 'rep';
 
@@ -142,6 +143,27 @@ export interface SupplierReport {
   lines: ReportLine[];
 }
 
+/** A calendar year in short; the saved numbers when it was closed. */
+export interface YearReport {
+  /** Net of returns, like `sales`. */
+  purchases: number;
+  sales: number;
+  /** Of what was sold, not of what was bought. */
+  cost: number;
+  expenses: number;
+  netProfit: number;
+  costMissing: boolean;
+}
+
+export interface YearClosing {
+  year: number;
+  /** The year is over, so it can be closed. */
+  ended: boolean;
+  /** null = still open: `report` is live. */
+  closing: { closedBy: string; closedAt: string } | null;
+  report: YearReport;
+}
+
 /** Managers only. `format=csv` gives the same report as an Excel-ready file. */
 @Injectable({ providedIn: 'root' })
 export class ReportsService {
@@ -170,6 +192,18 @@ export class ReportsService {
     return this.http
       .get<ApiResponse<T>>(`${this.url}/${path}`, { params: this.dates(from, to) })
       .pipe(map(({ data }) => data));
+  }
+
+  getYear(year: string): Observable<YearClosing> {
+    return this.http.get<ApiResponse<YearClosing>>(`${this.url}/years/${year}`).pipe(map(({ data }) => data));
+  }
+
+  closeYear(year: string): Observable<unknown> {
+    return this.http.post(`${this.url}/years/${year}/close`, {});
+  }
+
+  cancelYear(year: string, reason: string): Observable<unknown> {
+    return this.http.post(`${this.url}/years/${year}/cancel`, { reason });
   }
 
   dates(from: string, to: string): Record<string, string> {

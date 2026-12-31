@@ -12,7 +12,7 @@ import { PagerComponent } from '../../../shared/components/pager/pager.component
 import { StatusMessageComponent } from '../../../shared/components/status-message/status-message.component';
 import { pagedResource } from '../../../shared/paged';
 import { httpErrorMessage } from '../../../core/http/http-error';
-import { PRODUCT_UNIT_LABELS, Product, ProductFilters, ProductUnit, expiryState, isLowStock } from '../models/product.model';
+import { PRODUCT_UNIT_LABELS, Product, ProductFilters, ProductUnit, expiryState, isLowStock, unitLabel } from '../models/product.model';
 import { ProductService } from '../services/product.service';
 import { InventoryTabsComponent } from '../../inventory/inventory-tabs/inventory-tabs.component';
 
@@ -29,6 +29,7 @@ export class ProductListComponent {
   protected readonly isManager = inject(AuthService).hasRole(UserRole.OWNER, UserRole.ADMIN);
   protected readonly units = Object.values(ProductUnit);
   protected readonly unitLabels = PRODUCT_UNIT_LABELS;
+  protected readonly unitLabel = unitLabel;
   protected readonly isLowStock = isLowStock;
   protected readonly expiryState = expiryState;
 

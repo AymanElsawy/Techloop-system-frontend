@@ -9,7 +9,7 @@ import { concatMap, from, lastValueFrom, map, of, toArray } from 'rxjs';
 import { httpErrorMessage } from '../../../core/http/http-error';
 import { CustomerStatus } from '../../customers/models/customer.model';
 import { CustomerService } from '../../customers/services/customer.service';
-import { PRODUCT_UNIT_LABELS, Product } from '../../products/models/product.model';
+import { Product, unitLabel } from '../../products/models/product.model';
 import { ProductService } from '../../products/services/product.service';
 import {
   AttachmentKind,
@@ -22,6 +22,7 @@ import { UserRole } from '../../../core/auth/auth.models';
 import { AuthService } from '../../../core/auth/auth.service';
 import { quantityMap } from '../../inventory/models/inventory.model';
 import { InventoryService } from '../../inventory/services/inventory.service';
+import { UserService } from '../../users/user.service';
 import { ImageUploadComponent } from '../../../shared/components/image-upload/image-upload.component';
 
 /** New invoice for a customer: /customers/:id/invoices/new */
@@ -31,12 +32,15 @@ import { ImageUploadComponent } from '../../../shared/components/image-upload/im
   templateUrl: './invoice-form.component.html',
 })
 export class InvoiceFormComponent {
+  /** False when the company turned المناديب off in الإعدادات. */
+  protected readonly hasReps = inject(AuthService).shows('reps');
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly router = inject(Router);
   private readonly invoiceService = inject(InvoiceService);
   private readonly customerService = inject(CustomerService);
   private readonly productService = inject(ProductService);
   private readonly inventory = inject(InventoryService);
+  private readonly userService = inject(UserService);
 
   /** Managers pick the warehouse; a rep always sells from their custody + their warehouse. */
   protected readonly isManager = inject(AuthService).hasRole(UserRole.OWNER, UserRole.ADMIN);
@@ -51,7 +55,7 @@ export class InvoiceFormComponent {
   protected readonly AttachmentKind = AttachmentKind;
   protected readonly methods = Object.values(PaymentMethod);
   protected readonly methodLabels = PAYMENT_METHOD_LABELS;
-  protected readonly unitLabels = PRODUCT_UNIT_LABELS;
+  protected readonly unitLabel = unitLabel;
 
   protected readonly customer = rxResource({
     params: () => this.id(),
@@ -69,8 +73,19 @@ export class InvoiceFormComponent {
         : of([]),
   });
 
+  /** Managers may assign the sale to a rep: it counts for their sales and targets. */
+  protected readonly canPickRep = this.isManager && this.hasReps;
+  protected readonly salesReps = rxResource({
+    params: () => this.canPickRep || undefined,
+    stream: () =>
+      this.userService
+        .getUsers()
+        .pipe(map((users) => users.filter((u) => u.role === UserRole.SALES_REP && u.isActive))),
+  });
+
   protected readonly form = this.fb.group({
     warehouseId: ['', this.isManager ? Validators.required : []],
+    salesRepId: [''],
     invoiceNumber: ['', [Validators.required, Validators.maxLength(40)]],
     items: this.fb.array([this.newItem()]),
     paidAmount: [0, [Validators.required, Validators.min(0)]],
@@ -230,6 +245,7 @@ export class InvoiceFormComponent {
           customerId: this.id(),
           visitId: this.visitId() ?? null,
           warehouseId: this.isManager ? v.warehouseId : null,
+          salesRepId: v.salesRepId || null,
           items: v.items.map((i) => ({
             productId: i.productId,
             quantity: Number(i.quantity),
@@ -275,6 +291,8 @@ export class InvoiceFormComponent {
           ? 'رقم الفاتورة مستخدم من قبل.'
           : stockChanged
             ? 'الكمية المتاحة اتغيرت. راجع الأصناف وحاول تاني.'
+          : err instanceof HttpErrorResponse && err.status === 400 && /Sales rep not found/.test(err.error?.message ?? '')
+            ? 'المندوب ده مابقاش متاح. اختار مندوب تاني.'
           : err instanceof HttpErrorResponse && err.status === 400 && /overdue/.test(err.error?.message ?? '')
             ? 'العميل عليه متأخرات. حدّث الصفحة.'
             : err instanceof HttpErrorResponse && err.status === 400 && /not approved/.test(err.error?.message ?? '')

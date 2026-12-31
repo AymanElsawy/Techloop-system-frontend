@@ -6,10 +6,13 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { Router, RouterLink } from '@angular/router';
 
 import { ROLE_LABELS, UserRole } from '../../core/auth/auth.models';
+import { AuthService } from '../../core/auth/auth.service';
 import { httpErrorMessage } from '../../core/http/http-error';
 import { GovernoratePickerComponent } from '../../shared/components/governorate-picker/governorate-picker.component';
 import { UserService } from './user.service';
 import { InventoryService } from '../inventory/services/inventory.service';
+
+type AssignableRole = UserRole.SALES_REP | UserRole.WAREHOUSE_REP | UserRole.ADMIN;
 
 @Component({
   selector: 'app-user-form',
@@ -17,18 +20,22 @@ import { InventoryService } from '../inventory/services/inventory.service';
   templateUrl: './user-form.component.html',
 })
 export class UserFormComponent {
+  /** False when the company turned المناديب off in الإعدادات. */
+  protected readonly hasReps = inject(AuthService).shows('reps');
   private readonly userService = inject(UserService);
   private readonly router = inject(Router);
   private readonly inventory = inject(InventoryService);
 
   // OWNER is seed-only; the backend rejects it too.
-  protected readonly roles = [UserRole.SALES_REP, UserRole.WAREHOUSE_REP, UserRole.ADMIN] as const;
+  protected readonly roles: AssignableRole[] = this.hasReps
+    ? [UserRole.SALES_REP, UserRole.WAREHOUSE_REP, UserRole.ADMIN]
+    : [UserRole.ADMIN];
   protected readonly roleLabels = ROLE_LABELS;
 
   protected readonly form = inject(NonNullableFormBuilder).group({
     name: ['', [Validators.required, Validators.minLength(2)]],
     username: ['', [Validators.required, Validators.pattern(/^\s*[A-Za-z0-9._-]{3,30}\s*$/)]],
-    role: [UserRole.SALES_REP as (typeof this.roles)[number], Validators.required],
+    role: [this.roles[0], Validators.required],
     warehouse: [''],
   });
   protected readonly warehouses = rxResource({
@@ -61,7 +68,7 @@ export class UserFormComponent {
         warehouse: (this.hasWarehouse() && value.warehouse) || null,
       })
       .subscribe({
-      next: () => this.router.navigateByUrl('/users'),
+      next: () => this.router.navigateByUrl('/settings/users'),
       error: (err: unknown) => {
         this.saving.set(false);
         this.error.set(

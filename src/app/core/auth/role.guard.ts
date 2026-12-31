@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 
-import { UserRole } from './auth.models';
+import { HideableTab, UserRole } from './auth.models';
 import { AuthService } from './auth.service';
 
 /** UI-only gate. The backend is the real authority on permissions. */
@@ -15,3 +15,9 @@ export const roleGuardTo =
   (redirectTo: string, ...roles: UserRole[]): CanActivateFn =>
   () =>
     inject(AuthService).hasRole(...roles) || inject(Router).createUrlTree([redirectTo]);
+
+/** Keeps links to a tab the company hid (الإعدادات) from opening it. */
+export const tabGuard =
+  (tab: HideableTab): CanActivateFn =>
+  () =>
+    inject(AuthService).shows(tab) || inject(Router).createUrlTree(['/dashboard']);

@@ -104,7 +104,7 @@
                   {{ p.code && p.manufacturer ? ' · ' : '' }}{{ p.manufacturer }}
                 </p>
               </td>
-              <td class="px-4 py-3">{{ p.unit ? unitLabels[p.unit] : '—' }}</td>
+              <td class="px-4 py-3">{{ unitLabel(p.unit) || '—' }}</td>
               <td class="whitespace-nowrap px-4 py-3">{{ p.price | currency: 'EGP' : 'symbol' : '1.0-2' }}</td>
               @if (isManager) {
                 <td class="px-4 py-3">

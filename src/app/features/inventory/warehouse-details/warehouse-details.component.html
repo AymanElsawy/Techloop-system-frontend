@@ -23,9 +23,13 @@
           @if (isAdmin) {
             <a routerLink="/documents/purchases/new" [queryParams]="{ warehouseId: d.warehouse.id }" class="btn-primary">وارد من مورد</a>
           }
-          <a [routerLink]="['/inventory/warehouses', d.warehouse.id, 'move']" [queryParams]="{ type: MovementType.ISSUE }" class="btn-primary">صرف لمندوب</a>
+          @if (hasReps) {
+            <a [routerLink]="['/inventory/warehouses', d.warehouse.id, 'move']" [queryParams]="{ type: MovementType.ISSUE }" class="btn-primary">صرف لمندوب</a>
+          }
         }
-        <a [routerLink]="['/inventory/warehouses', d.warehouse.id, 'move']" [queryParams]="{ type: MovementType.RETURN }" class="btn-outline">مرتجع من مندوب</a>
+        @if (hasReps) {
+          <a [routerLink]="['/inventory/warehouses', d.warehouse.id, 'move']" [queryParams]="{ type: MovementType.RETURN }" class="btn-outline">مرتجع من مندوب</a>
+        }
         @if (isAdmin && d.warehouse.isActive) {
           <a [routerLink]="['/inventory/warehouses', d.warehouse.id, 'move']" [queryParams]="{ type: MovementType.TRANSFER }" class="btn-outline">تحويل لمخزن</a>
           <a [routerLink]="['/inventory/warehouses', d.warehouse.id, 'count']" class="btn-outline">جرد</a>
@@ -87,7 +91,7 @@
                       <span class="text-xs text-stormy-teal" dir="ltr">{{ row.product.code }}</span>
                     }
                   </td>
-                  <td class="px-4 py-2.5">{{ row.product.unit ? unitLabels[row.product.unit] : '—' }}</td>
+                  <td class="px-4 py-2.5">{{ row.product.unit ? unitLabel(row.product.unit) : '—' }}</td>
                   <td class="px-4 py-2.5 font-semibold">
                     {{ row.quantity }}
                     @if (row.needed) {
@@ -109,51 +113,53 @@
     </div>
 
     <!-- Reps and their custody -->
-    <div class="space-y-3">
-      <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 class="text-lg font-bold">عُهد المناديب</h2>
-        <p class="text-xs text-stormy-teal">المندوب يتربط بالمخزن من صفحة المستخدمين.</p>
-      </div>
-      @if (!d.reps.length) {
-        <p class="card text-center text-sm text-stormy-teal">لا يوجد مناديب تابعين لهذا المخزن.</p>
-      }
-      <div class="grid gap-4 lg:grid-cols-2">
-        @for (r of d.reps; track r.rep.id) {
-          <div class="card p-0">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stormy-teal-900 px-4 py-3">
-              <div>
-                <h3 class="font-semibold">{{ r.rep.name }}</h3>
-                <p class="text-xs text-stormy-teal">في العهدة: <span class="font-bold tabular-nums text-yale-blue">{{ totalQuantity(r.custody) }}</span></p>
-              </div>
-              <div class="flex gap-3 text-sm font-semibold">
-                @if (d.warehouse.isActive) {
-                  <a [routerLink]="['/inventory/warehouses', d.warehouse.id, 'move']" [queryParams]="{ type: MovementType.ISSUE, repId: r.rep.id }" class="text-stormy-teal hover:underline">صرف</a>
-                }
-                @if (r.custody.length) {
-                  <a [routerLink]="['/inventory/warehouses', d.warehouse.id, 'move']" [queryParams]="{ type: MovementType.RETURN, repId: r.rep.id }" class="text-stormy-teal hover:underline">مرتجع</a>
-                }
-                @if (isAdmin) {
-                  <a [routerLink]="['/inventory/warehouses', d.warehouse.id, 'count']" [queryParams]="{ repId: r.rep.id }" class="text-stormy-teal hover:underline">جرد</a>
-                }
-                <a routerLink="/inventory/movements" [queryParams]="{ repId: r.rep.id }" class="text-stormy-teal hover:underline">الحركات</a>
-              </div>
-            </div>
-            @if (r.custody.length) {
-              <ul class="divide-y divide-stormy-teal-900 text-sm">
-                @for (row of r.custody; track row.id) {
-                  <li class="flex justify-between px-4 py-2.5">
-                    <span>{{ row.product.name }}</span>
-                    <span class="font-semibold tabular-nums">{{ row.quantity }}</span>
-                  </li>
-                }
-              </ul>
-            } @else {
-              <p class="px-4 py-4 text-sm text-stormy-teal">لا توجد بضاعة في عهدته.</p>
-            }
-          </div>
+    @if (hasReps) {
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 class="text-lg font-bold">عُهد المناديب</h2>
+          <p class="text-xs text-stormy-teal">المندوب يتربط بالمخزن من صفحة المستخدمين.</p>
+        </div>
+        @if (!d.reps.length) {
+          <p class="card text-center text-sm text-stormy-teal">لا يوجد مناديب تابعين لهذا المخزن.</p>
         }
+        <div class="grid gap-4 lg:grid-cols-2">
+          @for (r of d.reps; track r.rep.id) {
+            <div class="card p-0">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stormy-teal-900 px-4 py-3">
+                <div>
+                  <h3 class="font-semibold">{{ r.rep.name }}</h3>
+                  <p class="text-xs text-stormy-teal">في العهدة: <span class="font-bold tabular-nums text-yale-blue">{{ totalQuantity(r.custody) }}</span></p>
+                </div>
+                <div class="flex gap-3 text-sm font-semibold">
+                  @if (d.warehouse.isActive) {
+                    <a [routerLink]="['/inventory/warehouses', d.warehouse.id, 'move']" [queryParams]="{ type: MovementType.ISSUE, repId: r.rep.id }" class="text-stormy-teal hover:underline">صرف</a>
+                  }
+                  @if (r.custody.length) {
+                    <a [routerLink]="['/inventory/warehouses', d.warehouse.id, 'move']" [queryParams]="{ type: MovementType.RETURN, repId: r.rep.id }" class="text-stormy-teal hover:underline">مرتجع</a>
+                  }
+                  @if (isAdmin) {
+                    <a [routerLink]="['/inventory/warehouses', d.warehouse.id, 'count']" [queryParams]="{ repId: r.rep.id }" class="text-stormy-teal hover:underline">جرد</a>
+                  }
+                  <a routerLink="/inventory/movements" [queryParams]="{ repId: r.rep.id }" class="text-stormy-teal hover:underline">الحركات</a>
+                </div>
+              </div>
+              @if (r.custody.length) {
+                <ul class="divide-y divide-stormy-teal-900 text-sm">
+                  @for (row of r.custody; track row.id) {
+                    <li class="flex justify-between px-4 py-2.5">
+                      <span>{{ row.product.name }}</span>
+                      <span class="font-semibold tabular-nums">{{ row.quantity }}</span>
+                    </li>
+                  }
+                </ul>
+              } @else {
+                <p class="px-4 py-4 text-sm text-stormy-teal">لا توجد بضاعة في عهدته.</p>
+              }
+            </div>
+          }
+        </div>
       </div>
-    </div>
+    }
 
     <a routerLink="/inventory/movements" [queryParams]="{ warehouseId: d.warehouse.id }" class="inline-block text-sm font-semibold text-stormy-teal hover:underline">
       عرض سجل حركات هذا المخزن

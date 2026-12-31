@@ -44,6 +44,8 @@ const LINE_LABELS: Record<StatementLine['kind'], string> = {
   templateUrl: './customer-details.component.html',
 })
 export class CustomerDetailsComponent {
+  /** False when the company turned المناديب off in الإعدادات. */
+  protected readonly hasReps = inject(AuthService).shows('reps');
   private readonly customerService = inject(CustomerService);
   private readonly auth = inject(AuthService);
   private readonly invoiceService = inject(InvoiceService);
@@ -60,6 +62,7 @@ export class CustomerDetailsComponent {
   protected readonly statusClasses = CUSTOMER_STATUS_CLASSES;
   protected readonly typeLabels = CUSTOMER_TYPE_LABELS;
 
+  protected readonly hasVisits = this.auth.shows('visits');
   protected readonly isManager = this.auth.hasRole(UserRole.OWNER, UserRole.ADMIN);
   protected readonly lineLabels = LINE_LABELS;
   protected readonly creditLeft = creditLeft;

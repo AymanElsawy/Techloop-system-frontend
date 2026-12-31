@@ -1,4 +1,4 @@
-import { Component, ElementRef, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, input, signal, viewChild } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { httpErrorMessage } from '../../../core/http/http-error';
@@ -23,7 +23,7 @@ import { httpErrorMessage } from '../../../core/http/http-error';
           [value]="reason()"
           (input)="reason.set($any($event.target).value)"
         ></textarea>
-        <p class="mt-1 text-xs text-stormy-teal">3 حروف على الأقل. المبلغ هيرجع زي ما كان.</p>
+        <p class="mt-1 text-xs text-stormy-teal">3 حروف على الأقل. {{ effect() }}</p>
       </div>
       @if (error(); as err) {
         <p class="text-sm text-vibrant-coral-300" role="alert">{{ err }}</p>
@@ -43,6 +43,9 @@ import { httpErrorMessage } from '../../../core/http/http-error';
   `,
 })
 export class CancelDialogComponent {
+  /** What cancelling does, shown under the reason. */
+  readonly effect = input('المبلغ هيرجع زي ما كان.');
+
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
   protected readonly title = signal('');

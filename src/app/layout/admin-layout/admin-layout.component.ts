@@ -3,8 +3,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { switchMap, timer } from 'rxjs';
 
-import { ROLE_LABELS, UserRole } from '../../core/auth/auth.models';
+import { HideableTab, ROLE_LABELS, UserRole } from '../../core/auth/auth.models';
 import { AuthService } from '../../core/auth/auth.service';
+import { NotificationListComponent } from '../../features/notifications/notification-list.component';
 import { NotificationsService } from '../../features/notifications/notifications.service';
 
 interface NavItem {
@@ -12,6 +13,8 @@ interface NavItem {
   path: string;
   icon: string;
   roles?: UserRole[];
+  /** Can be turned off in الإعدادات. */
+  tab?: HideableTab;
 }
 
 const NOT_WAREHOUSE_REP = [UserRole.OWNER, UserRole.ADMIN, UserRole.SALES_REP];
@@ -21,6 +24,7 @@ const NAV_ITEMS: NavItem[] = [
   {
     label: 'الزيارات',
     path: '/visits',
+    tab: 'visits',
     icon: 'M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z',
     roles: NOT_WAREHOUSE_REP,
   },
@@ -33,45 +37,38 @@ const NAV_ITEMS: NavItem[] = [
   {
     label: 'الموردين',
     path: '/suppliers',
+    tab: 'suppliers',
     icon: 'M3 17h2m14 0h2M5 17a2 2 0 104 0 2 2 0 00-4 0zm10 0a2 2 0 104 0 2 2 0 00-4 0zM3 17V6h11v11m0-7h4l3 3v4',
     roles: [UserRole.OWNER, UserRole.ADMIN],
   },
   {
     label: 'الفواتير',
     path: '/documents',
+    tab: 'documents',
     icon: 'M9 12h6m-6 4h6M7 3h7l5 5v12a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1zm7 0v5h5',
     roles: [UserRole.OWNER, UserRole.ADMIN],
   },
   {
     label: 'الخزنة',
     path: '/treasury',
+    tab: 'treasury',
     icon: 'M3 7h18v12H3zM3 7l2-3h14l2 3M12 10v6m-3-3h6',
     roles: NOT_WAREHOUSE_REP,
   },
   {
-    label: 'الإشعارات',
-    path: '/notifications',
-    icon: 'M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 00-4-5.7V5a2 2 0 10-4 0v.3A6 6 0 006 11v3.2a2 2 0 01-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9',
-  },
-  {
     label: 'التقارير',
     path: '/reports',
+    tab: 'reports',
     icon: 'M4 20V10m6 10V4m6 16v-7m4 7H2',
     roles: [UserRole.OWNER, UserRole.ADMIN],
   },
   {
     label: 'المناديب',
     path: '/targets',
+    tab: 'reps',
     icon: 'M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2',
     roles: [UserRole.OWNER, UserRole.ADMIN],
   },
-  {
-    label: 'المستخدمون',
-    path: '/users',
-    icon: 'M17 20h5v-2a4 4 0 00-5-3.87M9 20H2v-2a4 4 0 015-3.87m6-4.13a4 4 0 11-8 0 4 4 0 018 0zm6 2a3 3 0 11-6 0 3 3 0 016 0z',
-    roles: [UserRole.OWNER, UserRole.ADMIN],
-  },
- 
   {
     label: 'سجل العمليات',
     path: '/audit-log',
@@ -79,9 +76,9 @@ const NAV_ITEMS: NavItem[] = [
     roles: [UserRole.OWNER],
   },
   {
-    label: 'تعديل بيانات الشركة',
-    path: '/company',
-    icon: 'M3 21h18M5 21V5a1 1 0 011-1h8a1 1 0 011 1v16m0-10h3a1 1 0 011 1v9M9 8h2m-2 4h2m-2 4h2',
+    label: 'الإعدادات',
+    path: '/settings',
+    icon: 'M4 6h10m4 0h2M4 12h2m4 0h10M4 18h8m4 0h4M16 4v4M8 10v4M14 16v4',
     roles: [UserRole.OWNER, UserRole.ADMIN],
   },
 ];
@@ -89,7 +86,7 @@ const NAV_ITEMS: NavItem[] = [
 /** App shell: sidebar on desktop, drawer on mobile, header with the current user. */
 @Component({
   selector: 'app-admin-layout',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [NotificationListComponent, RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './admin-layout.component.html',
   host: { '(document:keydown.escape)': 'menuOpen.set(false)' },
 })
@@ -103,7 +100,10 @@ export class AdminLayoutComponent {
     return user ? ROLE_LABELS[user.role] : '';
   });
   protected readonly navItems = computed(() =>
-    NAV_ITEMS.filter((item) => !item.roles || this.auth.hasRole(...item.roles)),
+    NAV_ITEMS.filter(
+      (item) =>
+        (!item.roles || this.auth.hasRole(...item.roles)) && (!item.tab || this.auth.shows(item.tab)),
+    ),
   );
 
   constructor() {
@@ -118,6 +118,8 @@ export class AdminLayoutComponent {
   }
 
   protected readonly menuOpen = signal(false);
+  /** Rendered only while open, so every opening loads the latest. */
+  protected readonly notificationsOpen = signal(false);
 
   protected readonly dark = signal(document.documentElement.classList.contains('dark'));
 

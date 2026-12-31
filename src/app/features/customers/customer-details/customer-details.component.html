@@ -13,7 +13,9 @@
       </div>
       <div class="flex flex-wrap gap-3">
         @if (canInvoice()) {
-          <a routerLink="/visits/new" [queryParams]="{ customerId: c.id }" class="btn-outline">زيارة جديدة</a>
+          @if (hasVisits) {
+            <a routerLink="/visits/new" [queryParams]="{ customerId: c.id }" class="btn-outline">زيارة جديدة</a>
+          }
           <a [routerLink]="['/customers', c.id, 'invoices', 'new']" class="btn-primary">فاتورة بيع</a>
           <a [routerLink]="['/customers', c.id, 'returns', 'new']" class="btn-outline">فاتورة مرتجع</a>
         }
@@ -64,11 +66,13 @@
         <p class="text-sm text-stormy-teal">مدين</p>
         <p class="mt-2 text-xl font-bold">{{ c.debit | currency: 'EGP' : 'symbol' : '1.0-2' }}</p>
       </div>
-      <div class="card" [class.border-soft-apricot-700]="c.pendingPayments > 0">
-        <p class="text-sm text-stormy-teal">تحت التسليم</p>
-        <p class="mt-2 text-xl font-bold" [class.text-soft-apricot-300]="c.pendingPayments > 0">{{ c.pendingPayments | currency: 'EGP' : 'symbol' : '1.0-2' }}</p>
-        <p class="text-xs text-stormy-teal">مع المندوب، متخصومة من المديونية</p>
-      </div>
+      @if (hasReps) {
+        <div class="card" [class.border-soft-apricot-700]="c.pendingPayments > 0">
+          <p class="text-sm text-stormy-teal">تحت التسليم</p>
+          <p class="mt-2 text-xl font-bold" [class.text-soft-apricot-300]="c.pendingPayments > 0">{{ c.pendingPayments | currency: 'EGP' : 'symbol' : '1.0-2' }}</p>
+          <p class="text-xs text-stormy-teal">مع المندوب، متخصومة من المديونية</p>
+        </div>
+      }
       @if (c.paymentTermDays != null || c.discountPercent || c.overdue) {
         <div class="card" [class.border-vibrant-coral-400]="(c.overdue ?? 0) > 0">
           <p class="text-sm text-stormy-teal">متأخرات</p>
@@ -83,7 +87,7 @@
           <p class="text-sm text-stormy-teal">حد الائتمان</p>
           <p class="mt-2 text-xl font-bold">{{ c.creditLimit | currency: 'EGP' : 'symbol' : '1.0-2' }}</p>
           <p class="text-xs" [class]="creditLeft(c)! <= 0 ? 'text-vibrant-coral-400' : 'text-stormy-teal'">
-            {{ creditLeft(c)! <= 0 ? 'وصل للحد: المندوب مش هيقدر يبيع آجل' : 'متاح ' + (creditLeft(c) | currency: 'EGP' : 'symbol' : '1.0-2') }}
+            {{ creditLeft(c)! <= 0 ? (hasReps ? 'وصل للحد: المندوب مش هيقدر يبيع آجل' : 'وصل للحد') : 'متاح ' + (creditLeft(c) | currency: 'EGP' : 'symbol' : '1.0-2') }}
           </p>
         </div>
       }
@@ -201,7 +205,7 @@
                 <th scope="col" class="px-4 py-3 font-semibold">السداد</th>
                 @if (isManager) {
                   <th scope="col" class="px-4 py-3 font-semibold">الرصيد</th>
-                  <th scope="col" class="px-4 py-3 font-semibold">المندوب</th>
+                  <th scope="col" class="px-4 py-3 font-semibold">{{ hasReps ? 'المندوب' : 'بواسطة' }}</th>
                 }
               </tr>
             </thead>

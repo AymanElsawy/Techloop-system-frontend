@@ -1,7 +1,8 @@
 <section class="space-y-6">
+  <a routerLink="/settings" class="back-link">→ العودة إلى الإعدادات</a>
   <div class="flex flex-wrap items-center justify-between gap-3">
     <h1 class="text-2xl font-bold">المستخدمون</h1>
-    <a routerLink="/users/new" class="btn-primary">مستخدم جديد</a>
+    <a routerLink="/settings/users/new" class="btn-primary">مستخدم جديد</a>
   </div>
 
   @if (feedback(); as f) {

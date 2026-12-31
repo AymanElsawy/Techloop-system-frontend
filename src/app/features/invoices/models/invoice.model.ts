@@ -1,6 +1,5 @@
 import type { ChequeStatus, DepositInfo, DepositStatus } from '../../treasury/models/treasury.model';
 import { PersonRef } from '../../customers/models/customer.model';
-import { ProductUnit } from '../../products/models/product.model';
 
 export enum PaymentMethod {
   CASH = 'CASH',
@@ -41,7 +40,7 @@ export const ATTACHMENT_MAX_BYTES = 5 * 1024 * 1024;
 export interface InvoiceItem {
   product: string;
   name: string;
-  unit: ProductUnit | null;
+  unit: string | null;
   unitPrice: number;
   /** سعر الليستة وقت البيع (null في الفواتير القديمة). */
   listPrice: number | null;
@@ -110,6 +109,8 @@ export interface CreateInvoiceRequest {
   visitId: string | null;
   /** Managers only; reps always sell from their own warehouse. */
   warehouseId: string | null;
+  /** Managers only: the rep the sale counts for; null = the manager's own. */
+  salesRepId: string | null;
   /** unitPrice omitted = the product's sale price. */
   items: { productId: string; quantity: number; bonusQuantity?: number; unitPrice?: number; discountPercent?: number }[];
   /** The seller saw that some of it isn't available and goes on. */
@@ -138,7 +139,7 @@ export const isShort = (inv: Pick<Invoice, 'status' | 'items'>) =>
 export interface ShortProduct {
   product: string;
   name: string;
-  unit: ProductUnit | null;
+  unit: string | null;
   warehouse: string;
   quantity: number;
   /** In that warehouse now. */

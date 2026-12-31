@@ -1,6 +1,10 @@
-import { expiryState, isLowStock, purchaseHistory } from './product.model';
+import { expiryState, isLowStock, purchaseHistory, unitLabel } from './product.model';
 
 describe('product helpers', () => {
+  it('unitLabel names standard units and keeps any other unit as typed', () => {
+    expect([unitLabel('PACK'), unitLabel('جركن'), unitLabel(null)]).toEqual(['عبوة', 'جركن', '']);
+  });
+
   const now = new Date('2026-09-24T12:00:00Z');
 
   it('flags expired, soon-to-expire and far-off dates', () => {

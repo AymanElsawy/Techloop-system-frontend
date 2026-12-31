@@ -12,6 +12,9 @@ export const ROLE_LABELS: Record<UserRole, string> = {
   [UserRole.WAREHOUSE_REP]: 'مندوب مخزن',
 };
 
+/** Tabs a company can hide in الإعدادات. `reps` covers everything about reps, in every screen. */
+export type HideableTab = 'visits' | 'suppliers' | 'documents' | 'treasury' | 'reports' | 'reps';
+
 export interface User {
   id: string;
   name: string;
@@ -21,6 +24,8 @@ export interface User {
   governorates: string[];
   /** Still on the default password: must set a new one before using the app. */
   mustChangePassword: boolean;
+  /** Tabs the company turned off. */
+  hiddenTabs?: HideableTab[];
 }
 
 export interface LoginRequest {

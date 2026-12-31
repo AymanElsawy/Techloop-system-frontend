@@ -41,27 +41,29 @@
       </div>
       <app-count-dialog #countDialog [summary]="s" (saved)="summary.reload(); outflows()?.reloadEntries()" />
 
-      <details class="accordion">
-        <summary>
-          <h2 class="font-semibold">فلوس مع المناديب (لم تُسلَّم) <span class="text-sm font-normal text-stormy-teal">· {{ s.pendingByRep.length }} مندوب</span></h2>
-          <span class="text-sm text-stormy-teal">الإجمالي: <span class="font-bold tabular-nums text-vibrant-coral-400">{{ repsTotal() | currency: 'EGP' : 'symbol' : '1.0-2' }}</span></span>
-        </summary>
-        @if (s.pendingByRep.length) {
-          <ul class="grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-3">
-            @for (r of s.pendingByRep; track r.rep.id) {
-              <li class="flex items-center justify-between gap-3 rounded-lg border border-stormy-teal-900 px-4 py-3">
-                <div class="min-w-0">
-                  <p class="truncate font-semibold">{{ r.rep.name }}</p>
-                  <p class="mt-0.5 font-bold tabular-nums">{{ r.total | currency: 'EGP' : 'symbol' : '1.0-2' }} <span class="text-xs font-normal text-stormy-teal">· {{ r.count }} مستند</span></p>
-                </div>
-                <a [routerLink]="['/treasury/handover', r.rep.id]" class="btn-primary shrink-0">استلام</a>
-              </li>
-            }
-          </ul>
-        } @else {
-          <p class="px-4 py-6 text-center text-sm text-stormy-teal">كل الفلوس المحصّلة اتسلمت للخزنة.</p>
-        }
-      </details>
+      @if (hasReps) {
+        <details class="accordion">
+          <summary>
+            <h2 class="font-semibold">فلوس مع المناديب (لم تُسلَّم) <span class="text-sm font-normal text-stormy-teal">· {{ s.pendingByRep.length }} مندوب</span></h2>
+            <span class="text-sm text-stormy-teal">الإجمالي: <span class="font-bold tabular-nums text-vibrant-coral-400">{{ repsTotal() | currency: 'EGP' : 'symbol' : '1.0-2' }}</span></span>
+          </summary>
+          @if (s.pendingByRep.length) {
+            <ul class="grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-3">
+              @for (r of s.pendingByRep; track r.rep.id) {
+                <li class="flex items-center justify-between gap-3 rounded-lg border border-stormy-teal-900 px-4 py-3">
+                  <div class="min-w-0">
+                    <p class="truncate font-semibold">{{ r.rep.name }}</p>
+                    <p class="mt-0.5 font-bold tabular-nums">{{ r.total | currency: 'EGP' : 'symbol' : '1.0-2' }} <span class="text-xs font-normal text-stormy-teal">· {{ r.count }} مستند</span></p>
+                  </div>
+                  <a [routerLink]="['/treasury/handover', r.rep.id]" class="btn-primary shrink-0">استلام</a>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="px-4 py-6 text-center text-sm text-stormy-teal">كل الفلوس المحصّلة اتسلمت للخزنة.</p>
+          }
+        </details>
+      }
 
       <app-treasury-outflows [summary]="s" (changed)="summary.reload()" />
     }
@@ -101,46 +103,48 @@
     }
   }
 
-  <!-- Handovers -->
-  <details class="accordion">
-    <summary>
-      <h2 class="font-semibold">{{ isManager ? 'سجل الاستلام' : 'اللي سلّمته' }} <span class="text-sm font-normal text-stormy-teal">· {{ deposits.value()?.total ?? 0 }}</span></h2>
-    </summary>
-    @if (deposits.resource.error()) {
-      <app-status-message class="m-4 block" type="error" message="حدث خطأ أثناء تحميل السجل." (retry)="deposits.resource.reload()" />
-    } @else if (deposits.value()?.total) {
-      <app-pager [(page)]="deposits.page" [(limit)]="deposits.limit" [total]="deposits.value()!.total" [loading]="deposits.resource.isLoading()">
-        <table class="w-full text-right text-sm">
-          <thead class="table-head">
-            <tr>
-              <th scope="col" class="px-4 py-3 font-semibold">رقم الاستلام</th>
-              <th scope="col" class="px-4 py-3 font-semibold">التاريخ</th>
-              @if (isManager) {
-                <th scope="col" class="px-4 py-3 font-semibold">المندوب</th>
-              }
-              <th scope="col" class="px-4 py-3 font-semibold">استلمها</th>
-              <th scope="col" class="px-4 py-3 font-semibold">المبلغ</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-stormy-teal-900">
-            @for (d of deposits.value()!.items; track d.id) {
+  <!-- Handovers: the old ones stay readable after reps are turned off -->
+  @if (hasReps || deposits.value()?.total) {
+    <details class="accordion">
+      <summary>
+        <h2 class="font-semibold">{{ isManager ? 'سجل الاستلام' : 'اللي سلّمته' }} <span class="text-sm font-normal text-stormy-teal">· {{ deposits.value()?.total ?? 0 }}</span></h2>
+      </summary>
+      @if (deposits.resource.error()) {
+        <app-status-message class="m-4 block" type="error" message="حدث خطأ أثناء تحميل السجل." (retry)="deposits.resource.reload()" />
+      } @else if (deposits.value()?.total) {
+        <app-pager [(page)]="deposits.page" [(limit)]="deposits.limit" [total]="deposits.value()!.total" [loading]="deposits.resource.isLoading()">
+          <table class="w-full text-right text-sm">
+            <thead class="table-head">
               <tr>
-                <td class="px-4 py-3">
-                  <a [routerLink]="['/treasury/deposits', d.id]" class="font-semibold hover:text-stormy-teal hover:underline">#{{ d.number }}</a>
-                </td>
-                <td class="whitespace-nowrap px-4 py-3">{{ d.createdAt | date: 'd MMM y, h:mm a' }}</td>
+                <th scope="col" class="px-4 py-3 font-semibold">رقم الاستلام</th>
+                <th scope="col" class="px-4 py-3 font-semibold">التاريخ</th>
                 @if (isManager) {
-                  <td class="px-4 py-3">{{ d.rep.name }}</td>
+                  <th scope="col" class="px-4 py-3 font-semibold">المندوب</th>
                 }
-                <td class="px-4 py-3">{{ d.receivedBy.name }}</td>
-                <td class="whitespace-nowrap px-4 py-3 font-semibold">{{ d.total | currency: 'EGP' : 'symbol' : '1.0-2' }}</td>
+                <th scope="col" class="px-4 py-3 font-semibold">استلمها</th>
+                <th scope="col" class="px-4 py-3 font-semibold">المبلغ</th>
               </tr>
-            }
-          </tbody>
-        </table>
-      </app-pager>
-    } @else if (deposits.value()) {
-      <p class="px-4 py-6 text-center text-sm text-stormy-teal">لا يوجد استلام بعد.</p>
-    }
-  </details>
+            </thead>
+            <tbody class="divide-y divide-stormy-teal-900">
+              @for (d of deposits.value()!.items; track d.id) {
+                <tr>
+                  <td class="px-4 py-3">
+                    <a [routerLink]="['/treasury/deposits', d.id]" class="font-semibold hover:text-stormy-teal hover:underline">#{{ d.number }}</a>
+                  </td>
+                  <td class="whitespace-nowrap px-4 py-3">{{ d.createdAt | date: 'd MMM y, h:mm a' }}</td>
+                  @if (isManager) {
+                    <td class="px-4 py-3">{{ d.rep.name }}</td>
+                  }
+                  <td class="px-4 py-3">{{ d.receivedBy.name }}</td>
+                  <td class="whitespace-nowrap px-4 py-3 font-semibold">{{ d.total | currency: 'EGP' : 'symbol' : '1.0-2' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </app-pager>
+      } @else if (deposits.value()) {
+        <p class="px-4 py-6 text-center text-sm text-stormy-teal">لا يوجد استلام بعد.</p>
+      }
+    </details>
+  }
 </section>
