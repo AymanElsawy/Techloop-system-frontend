@@ -11,19 +11,18 @@ import { concatMap, from, lastValueFrom, toArray } from 'rxjs';
 import { httpErrorMessage } from '../../../core/http/http-error';
 import { CustomerService } from '../../customers/services/customer.service';
 import {
-  ATTACHMENT_ACCEPT,
-  ATTACHMENT_MAX_BYTES,
   AttachmentKind,
   PAYMENT_METHOD_LABELS,
   PaymentMethod,
   round2,
 } from '../../invoices/models/invoice.model';
 import { CollectionService } from '../services/collection.service';
+import { ImageUploadComponent } from '../../../shared/components/image-upload/image-upload.component';
 
 /** Collection (payment without a sale) for a customer: /customers/:id/collections/new */
 @Component({
   selector: 'app-collection-form',
-  imports: [CurrencyPipe, ReactiveFormsModule, RouterLink],
+  imports: [ImageUploadComponent, CurrencyPipe, ReactiveFormsModule, RouterLink],
   templateUrl: './collection-form.component.html',
 })
 export class CollectionFormComponent {
@@ -39,7 +38,6 @@ export class CollectionFormComponent {
   protected readonly AttachmentKind = AttachmentKind;
   protected readonly methods = Object.values(PaymentMethod);
   protected readonly methodLabels = PAYMENT_METHOD_LABELS;
-  protected readonly accept = ATTACHMENT_ACCEPT;
 
   protected readonly customer = rxResource({
     params: () => this.id(),
@@ -64,25 +62,14 @@ export class CollectionFormComponent {
 
   protected readonly receipt = signal<File | null>(null);
   protected readonly chequeImage = signal<File | null>(null);
-  protected readonly fileError = signal<string | null>(null);
+  /** Upload percentage per kind, while saving. */
+  protected readonly progress = signal<Partial<Record<AttachmentKind, number>>>({});
 
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
 
   protected fillFullDebt(): void {
     this.form.controls.amount.setValue(this.debt());
-  }
-
-  protected pickFile(event: Event, kind: AttachmentKind): void {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0] ?? null;
-    this.fileError.set(null);
-    if (file && file.size > ATTACHMENT_MAX_BYTES) {
-      this.fileError.set('حجم الملف أكبر من 5 ميجابايت.');
-      input.value = '';
-      return;
-    }
-    (kind === AttachmentKind.RECEIPT ? this.receipt : this.chequeImage).set(file);
   }
 
   protected async submit(): Promise<void> {
@@ -113,7 +100,11 @@ export class CollectionFormComponent {
       try {
         await lastValueFrom(
           from(uploads).pipe(
-            concatMap(([kind, file]) => this.collectionService.uploadAttachment(collection.id, kind, file)),
+            concatMap(([kind, file]) =>
+              this.collectionService.uploadAttachment(collection.id, kind, file, (percent) =>
+                this.progress.update((p) => ({ ...p, [kind]: percent })),
+              ),
+            ),
             toArray(),
           ),
         );

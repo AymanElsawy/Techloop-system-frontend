@@ -121,6 +121,13 @@ export const routes: Routes = [
           import('./features/inventory/custody-requests/custody-requests.component').then((m) => m.CustodyRequestsComponent),
       },
       {
+        path: 'inventory/cover',
+        title: 'تغطية فواتير',
+        canActivate: [roleGuard(UserRole.OWNER, UserRole.ADMIN, UserRole.WAREHOUSE_REP)],
+        loadComponent: () =>
+          import('./features/invoices/short-invoices/short-invoices.component').then((m) => m.ShortInvoicesComponent),
+      },
+      {
         path: 'inventory/movements',
         title: 'سجل حركات المخزن',
         loadComponent: () =>

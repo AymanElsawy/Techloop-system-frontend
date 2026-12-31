@@ -1,10 +1,10 @@
 <section class="mx-auto max-w-4xl space-y-6">
   @if (isSupplierReturn() && supplierId()) {
-    <a [routerLink]="['/suppliers', supplierId()]" class="text-sm text-stormy-teal hover:underline">→ العودة إلى المورد</a>
+    <a [routerLink]="['/suppliers', supplierId()]" class="back-link">→ العودة إلى المورد</a>
   } @else {
     <a
       [routerLink]="id() ? ['/inventory/warehouses', id()] : '/inventory'"
-      class="text-sm text-stormy-teal hover:underline"
+      class="back-link"
       >→ العودة إلى المخزن</a
     >
   }

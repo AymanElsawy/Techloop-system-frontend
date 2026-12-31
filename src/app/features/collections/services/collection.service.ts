@@ -3,6 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 
 import { environment } from '../../../../environments/environment';
+import { OnProgress, uploadWithProgress } from '../../../core/http/upload';
 import { ApiResponse } from '../../../core/models/api-response';
 import { AttachmentKind } from '../../invoices/models/invoice.model';
 import { Collection, CreateCollectionRequest } from '../models/collection.model';
@@ -31,12 +32,16 @@ export class CollectionService {
       .pipe(map(({ data }) => data));
   }
 
-  uploadAttachment(id: string, kind: AttachmentKind, file: File): Observable<Collection> {
+  uploadAttachment(id: string, kind: AttachmentKind, file: File, onProgress?: OnProgress): Observable<Collection> {
     const body = new FormData();
     body.append('kind', kind);
     body.append('file', file);
+    return uploadWithProgress<Collection>(this.http, `${this.url}/${id}/attachments`, body, onProgress);
+  }
+
+  deleteAttachment(id: string, attachmentId: string): Observable<Collection> {
     return this.http
-      .post<ApiResponse<Collection>>(`${this.url}/${id}/attachments`, body)
+      .delete<ApiResponse<Collection>>(`${this.url}/${id}/attachments/${attachmentId}`)
       .pipe(map(({ data }) => data));
   }
 

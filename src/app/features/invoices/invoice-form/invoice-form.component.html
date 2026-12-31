@@ -1,5 +1,5 @@
 <section class="mx-auto max-w-3xl space-y-6">
-  <a [routerLink]="['/customers', id()]" class="text-sm text-stormy-teal hover:underline">→ العودة إلى العميل</a>
+  <a [routerLink]="['/customers', id()]" class="back-link">→ العودة إلى العميل</a>
   <div>
     <h1 class="text-2xl font-bold">فاتورة جديدة</h1>
     @if (customer.value(); as c) {
@@ -82,6 +82,9 @@
                 <label [for]="'price-' + i" class="form-label">سعر البيع</label>
                 <input [id]="'price-' + i" type="number" min="0" step="0.01" inputmode="decimal" formControlName="unitPrice" class="form-input" dir="ltr"
                   [placeholder]="lines()[i]?.product?.price ?? ''" />
+                @if (lines()[i]?.product; as p) {
+                  <p class="mt-1 text-xs text-stormy-teal">الليستة: {{ p.price | currency: 'EGP' : 'symbol' : '1.0-2' }}</p>
+                }
               </div>
               @if (canDiscount()) {
                 <div class="sm:col-span-2">
@@ -104,8 +107,8 @@
               </div>
               @if (lines()[i]?.product && stock.hasValue()) {
                 @if (lines()[i].overStock) {
-                  <p class="form-error sm:col-span-12" role="alert">
-                    المتاح {{ lines()[i].custody + lines()[i].warehouse }} فقط{{ isManager ? '' : ' (عهدتك ' + lines()[i].custody + ' + المخزن ' + lines()[i].warehouse + ')' }}.
+                  <p class="rounded-lg bg-soft-apricot-800 px-3 py-2 text-sm text-soft-apricot-200 sm:col-span-12" role="status">
+                    الكمية غير متاحة: المتاح {{ lines()[i].custody + lines()[i].warehouse }}{{ isManager ? '' : ' (عهدتك ' + lines()[i].custody + ' + المخزن ' + lines()[i].warehouse + ')' }}، وناقص {{ lines()[i].short }}. تقدر تكمّل، والإدارة هتوفر الباقي.
                   </p>
                 } @else if (!isManager) {
                   <p class="text-xs text-stormy-teal sm:col-span-12">
@@ -164,6 +167,14 @@
             العميل عليه متأخرات {{ overdue() | currency: 'EGP' : 'symbol' : '1.0-2' }}. المندوب مش هيقدر يبيعله آجل.
           </p>
         }
+        @if (pendingCustomer() && isManager) {
+          <p class="rounded-lg bg-soft-apricot-800 px-3 py-2 text-sm text-soft-apricot-200" role="status">
+            العميل لسه مستني الموافقة. المندوب مش هيقدر يبيعله آجل.
+          </p>
+        }
+        @if (pendingCustomer() && !isManager) {
+          <p class="text-sm text-stormy-teal" role="status">عميل جديد لسه مستني الموافقة: كاش بس، من غير آجل ولا شيك.</p>
+        }
         @if (overLimit() != null && isManager) {
           <p class="rounded-lg bg-soft-apricot-800 px-3 py-2 text-sm text-soft-apricot-200" role="status">
             المديونية بعد الفاتورة أكبر من حد الائتمان ({{ overLimit() | currency: 'EGP' : 'symbol' : '1.0-2' }}). مسموح للإدارة بس.
@@ -216,21 +227,26 @@
       <div class="card space-y-4">
         <h2 class="font-semibold">المرفقات</h2>
         <div class="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label for="receipt" class="form-label">صورة الإيصال (اختياري)</label>
-            <input id="receipt" type="file" [accept]="accept" class="form-input" (change)="pickFile($event, AttachmentKind.RECEIPT)" />
-          </div>
+          <app-image-upload
+            label="صورة الإيصال (اختياري)"
+            [file]="receipt()"
+            [progress]="progress()[AttachmentKind.RECEIPT] ?? null"
+            [disabled]="saving()"
+            (picked)="receipt.set($event)"
+            (removed)="receipt.set(null)"
+          />
           @if (isCheque()) {
-            <div>
-              <label for="cheque-file" class="form-label">صورة الشيك (اختياري)</label>
-              <input id="cheque-file" type="file" [accept]="accept" class="form-input" (change)="pickFile($event, AttachmentKind.CHEQUE)" />
-            </div>
+            <app-image-upload
+              label="صورة الشيك (اختياري)"
+              [file]="chequeImage()"
+              [progress]="progress()[AttachmentKind.CHEQUE] ?? null"
+              [disabled]="saving()"
+              (picked)="chequeImage.set($event)"
+              (removed)="chequeImage.set(null)"
+            />
           }
         </div>
-        <p class="text-xs text-stormy-teal">صور أو PDF، بحد أقصى 5 ميجابايت. يمكن رفعها لاحقًا من صفحة الفاتورة.</p>
-        @if (fileError(); as message) {
-          <p class="form-error" role="alert">{{ message }}</p>
-        }
+        <p class="text-xs text-stormy-teal">يمكن رفعها لاحقًا من صفحة الفاتورة.</p>
       </div>
 
       <div class="card">
@@ -238,8 +254,8 @@
         <textarea id="notes" formControlName="notes" rows="2" class="form-input"></textarea>
       </div>
 
-      <button type="submit" class="btn-primary w-full" [disabled]="form.invalid || !!paymentError() || hasOverStock() || noWarehouse() || saving()">
-        {{ saving() ? 'جاري الحفظ...' : 'حفظ الفاتورة' }}
+      <button type="submit" class="btn-primary w-full" [disabled]="form.invalid || !!paymentError() || noWarehouse() || saving()">
+        {{ saving() ? 'جاري الحفظ...' : hasOverStock() ? 'حفظ الفاتورة (فيها كمية ناقصة)' : 'حفظ الفاتورة' }}
       </button>
 
       @if (error(); as message) {

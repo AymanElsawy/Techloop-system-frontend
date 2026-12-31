@@ -1,5 +1,5 @@
 <section class="space-y-6">
-  <a routerLink="/inventory" class="text-sm text-stormy-teal hover:underline">→ العودة إلى المخازن</a>
+  <a routerLink="/inventory" class="back-link">→ العودة إلى المخازن</a>
 
   @if (details.isLoading() && !details.hasValue()) {
     <app-status-message type="loading" message="جاري تحميل المخزن..." />
@@ -68,7 +68,7 @@
         <h2 class="font-semibold">رصيد المخزن</h2>
         <span class="text-sm text-stormy-teal">الإجمالي: <span class="font-bold tabular-nums text-yale-blue">{{ totalQuantity(d.stock) }}</span></span>
       </div>
-      @if (d.stock.length) {
+      @if (d.products.length) {
         <div class="overflow-x-auto">
           <table class="w-full text-right text-sm">
             <thead class="table-head">
@@ -79,7 +79,7 @@
               </tr>
             </thead>
             <tbody class="divide-y divide-stormy-teal-900">
-              @for (row of d.stock; track row.id) {
+              @for (row of d.products; track row.id) {
                 <tr>
                   <td class="px-4 py-2.5">
                     {{ row.product.name }}
@@ -88,14 +88,23 @@
                     }
                   </td>
                   <td class="px-4 py-2.5">{{ row.product.unit ? unitLabels[row.product.unit] : '—' }}</td>
-                  <td class="px-4 py-2.5 font-semibold">{{ row.quantity }}</td>
+                  <td class="px-4 py-2.5 font-semibold">
+                    {{ row.quantity }}
+                    @if (row.needed) {
+                      <span class="ms-1 whitespace-nowrap rounded-full bg-soft-apricot-800 px-2 py-0.5 text-xs font-medium text-soft-apricot-200">يحتاج عدد {{ row.needed }} للتغطية</span>
+                      @if (row.quantity) {
+                        <a routerLink="/inventory/cover" [queryParams]="{ warehouseId: d.warehouse.id, productId: row.product.id }"
+                          class="btn-primary ms-2 px-3 py-1 text-xs" [attr.aria-label]="'تغطية فواتير ' + row.product.name">تغطية</a>
+                      }
+                    }
+                  </td>
                 </tr>
               }
             </tbody>
           </table>
         </div>
       } @else {
-        <p class="px-4 py-6 text-center text-sm text-stormy-teal">المخزن فارغ. سجّل "وارد للمخزن" لإضافة بضاعة.</p>
+        <p class="px-4 py-6 text-center text-sm text-stormy-teal">لا توجد أصناف بعد. سجّل "وارد من مورد" لإضافة بضاعة.</p>
       }
     </div>
 
@@ -122,6 +131,9 @@
                 }
                 @if (r.custody.length) {
                   <a [routerLink]="['/inventory/warehouses', d.warehouse.id, 'move']" [queryParams]="{ type: MovementType.RETURN, repId: r.rep.id }" class="text-stormy-teal hover:underline">مرتجع</a>
+                }
+                @if (isAdmin) {
+                  <a [routerLink]="['/inventory/warehouses', d.warehouse.id, 'count']" [queryParams]="{ repId: r.rep.id }" class="text-stormy-teal hover:underline">جرد</a>
                 }
                 <a routerLink="/inventory/movements" [queryParams]="{ repId: r.rep.id }" class="text-stormy-teal hover:underline">الحركات</a>
               </div>

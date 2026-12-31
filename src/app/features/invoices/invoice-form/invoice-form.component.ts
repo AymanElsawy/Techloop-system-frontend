@@ -12,8 +12,6 @@ import { CustomerService } from '../../customers/services/customer.service';
 import { PRODUCT_UNIT_LABELS, Product } from '../../products/models/product.model';
 import { ProductService } from '../../products/services/product.service';
 import {
-  ATTACHMENT_ACCEPT,
-  ATTACHMENT_MAX_BYTES,
   AttachmentKind,
   PAYMENT_METHOD_LABELS,
   PaymentMethod,
@@ -24,11 +22,12 @@ import { UserRole } from '../../../core/auth/auth.models';
 import { AuthService } from '../../../core/auth/auth.service';
 import { quantityMap } from '../../inventory/models/inventory.model';
 import { InventoryService } from '../../inventory/services/inventory.service';
+import { ImageUploadComponent } from '../../../shared/components/image-upload/image-upload.component';
 
 /** New invoice for a customer: /customers/:id/invoices/new */
 @Component({
   selector: 'app-invoice-form',
-  imports: [CurrencyPipe, DatePipe, ReactiveFormsModule, RouterLink],
+  imports: [ImageUploadComponent, CurrencyPipe, DatePipe, ReactiveFormsModule, RouterLink],
   templateUrl: './invoice-form.component.html',
 })
 export class InvoiceFormComponent {
@@ -53,7 +52,6 @@ export class InvoiceFormComponent {
   protected readonly methods = Object.values(PaymentMethod);
   protected readonly methodLabels = PAYMENT_METHOD_LABELS;
   protected readonly unitLabels = PRODUCT_UNIT_LABELS;
-  protected readonly accept = ATTACHMENT_ACCEPT;
 
   protected readonly customer = rxResource({
     params: () => this.id(),
@@ -127,6 +125,7 @@ export class InvoiceFormComponent {
         fromCustody: Math.min(custody, quantity),
         fromWarehouse: Math.max(quantity - custody, 0),
         overStock: !!product && !!stock && quantity > custody + warehouse,
+        short: Math.max(quantity - custody - warehouse, 0),
       };
     }),
   );
@@ -142,6 +141,7 @@ export class InvoiceFormComponent {
     return days == null ? null : new Date(Date.now() + days * 86_400_000);
   });
   protected readonly overdue = computed(() => this.customer.value()?.overdue ?? 0);
+  protected readonly pendingCustomer = computed(() => this.customer.value()?.status === 'PENDING');
   protected readonly hasOverStock = computed(() => this.lines().some((l) => l.overStock));
   protected readonly total = computed(() => round2(this.lines().reduce((sum, l) => sum + l.total, 0)));
   protected readonly paid = computed(() => Number(this.value().paidAmount) || 0);
@@ -166,6 +166,11 @@ export class InvoiceFormComponent {
     }
     if (this.paid() > 0 && !this.value().paymentMethod) return 'اختر طريقة السداد.';
     if (this.discountTooHigh()) return `الخصم أكبر من المسموح (${this.maxDiscount()}%).`;
+    if (this.pendingCustomer() && !this.isManager && (this.debtAfter() > this.previousDebt() || this.isCheque())) {
+      return this.isCheque()
+        ? 'العميل لسه مستني موافقة الإدارة، فمينفعش شيك.'
+        : 'العميل لسه مستني موافقة الإدارة، فالبيع ليه كاش بس. خلي الفاتورة مدفوعة بالكامل.';
+    }
     if (this.overdue() > 0 && !this.isManager && this.debtAfter() > this.previousDebt()) {
       return `العميل عليه متأخرات (${this.overdue()} ج.م). اتحصّلها الأول، أو خلي الفاتورة مدفوعة بالكامل.`;
     }
@@ -177,7 +182,8 @@ export class InvoiceFormComponent {
 
   protected readonly receipt = signal<File | null>(null);
   protected readonly chequeImage = signal<File | null>(null);
-  protected readonly fileError = signal<string | null>(null);
+  /** Upload percentage per kind, while saving. */
+  protected readonly progress = signal<Partial<Record<AttachmentKind, number>>>({});
 
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
@@ -210,20 +216,8 @@ export class InvoiceFormComponent {
     return (this.value().items ?? []).some((item, i) => i !== rowIndex && item.productId === productId);
   }
 
-  protected pickFile(event: Event, kind: AttachmentKind): void {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0] ?? null;
-    this.fileError.set(null);
-    if (file && file.size > ATTACHMENT_MAX_BYTES) {
-      this.fileError.set('حجم الملف أكبر من 5 ميجابايت.');
-      input.value = '';
-      return;
-    }
-    (kind === AttachmentKind.RECEIPT ? this.receipt : this.chequeImage).set(file);
-  }
-
   protected async submit(): Promise<void> {
-    if (this.form.invalid || this.paymentError() || this.hasOverStock() || this.noWarehouse() || this.saving()) return;
+    if (this.form.invalid || this.paymentError() || this.noWarehouse() || this.saving()) return;
     this.saving.set(true);
     this.error.set(null);
 
@@ -242,6 +236,7 @@ export class InvoiceFormComponent {
             ...(i.unitPrice !== null && (i.unitPrice as unknown) !== '' && { unitPrice: Number(i.unitPrice) }),
             ...(i.discountPercent !== null && (i.discountPercent as unknown) !== '' && { discountPercent: Number(i.discountPercent) }),
           })),
+          ...(this.hasOverStock() && { allowShort: true }),
           paidAmount: paid,
           paymentMethod: paid > 0 ? (v.paymentMethod as PaymentMethod) : null,
           chequeNumber: this.isCheque() ? v.chequeNumber.trim() || null : null,
@@ -258,7 +253,11 @@ export class InvoiceFormComponent {
       try {
         await lastValueFrom(
           from(uploads).pipe(
-            concatMap(([kind, file]) => this.invoiceService.uploadAttachment(invoice.id, kind, file)),
+            concatMap(([kind, file]) =>
+              this.invoiceService.uploadAttachment(invoice.id, kind, file, (percent) =>
+                this.progress.update((p) => ({ ...p, [kind]: percent })),
+              ),
+            ),
             toArray(),
           ),
         );
@@ -268,11 +267,18 @@ export class InvoiceFormComponent {
       this.router.navigate(['/invoices', invoice.id], { state: { uploadFailed } });
     } catch (err) {
       this.saving.set(false);
+      // Someone sold it meanwhile: load what's left, so the line shows the new shortage.
+      const stockChanged = err instanceof HttpErrorResponse && err.status === 400 && /Not enough stock/.test(err.error?.message ?? '');
+      if (stockChanged) this.stock.reload();
       this.error.set(
         err instanceof HttpErrorResponse && err.status === 409
           ? 'رقم الفاتورة مستخدم من قبل.'
+          : stockChanged
+            ? 'الكمية المتاحة اتغيرت. راجع الأصناف وحاول تاني.'
           : err instanceof HttpErrorResponse && err.status === 400 && /overdue/.test(err.error?.message ?? '')
             ? 'العميل عليه متأخرات. حدّث الصفحة.'
+            : err instanceof HttpErrorResponse && err.status === 400 && /not approved/.test(err.error?.message ?? '')
+            ? 'العميل لسه مستني موافقة الإدارة، فالبيع ليه كاش بس.'
             : err instanceof HttpErrorResponse && err.status === 400 && /Discount above/.test(err.error?.message ?? '')
             ? 'الخصم أكبر من المسموح.'
             : err instanceof HttpErrorResponse && err.status === 400 && /Credit limit/.test(err.error?.message ?? '')

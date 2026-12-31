@@ -17,6 +17,8 @@ export interface StatementLine {
   method: string;
   createdBy: string;
   cancelled: boolean;
+  /** Return status, set only for `kind === 'return'`. */
+  status?: ReturnStatus;
   /** Payment still with the rep (not handed to the treasury yet); already deducted from the balance. */
   pending: boolean;
   /** A bounced cheque: shown, never deducted. */
@@ -73,7 +75,8 @@ export function buildStatement(
       credit: r.total,
       method: 'مرتجع بضاعة',
       createdBy: r.createdBy.name,
-      cancelled: r.status === ReturnStatus.CANCELLED,
+      cancelled: r.status !== ReturnStatus.ACTIVE,
+      status: r.status,
       pending: false,
       bounced: false,
       balance: null,

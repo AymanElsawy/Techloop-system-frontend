@@ -24,7 +24,7 @@ const LINKS: Record<NonNullable<LedgerRow['ref']>['type'], string> = {
   imports: [CurrencyPipe, DatePipe, PagerComponent, RouterLink, StatusMessageComponent],
   template: `
     <section class="space-y-6">
-      <a routerLink="/treasury" class="text-sm text-stormy-teal hover:underline"
+      <a routerLink="/treasury" class="back-link"
         >→ العودة إلى الخزنة</a
       >
       <div>

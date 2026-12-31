@@ -1,5 +1,5 @@
 <section class="space-y-6">
-  <a routerLink="/visits" class="text-sm text-stormy-teal hover:underline">→ العودة إلى الزيارات</a>
+  <a routerLink="/visits" class="back-link">→ العودة إلى الزيارات</a>
 
   @if (visit.isLoading() && !visit.hasValue()) {
     <app-status-message type="loading" message="جاري تحميل الزيارة..." />

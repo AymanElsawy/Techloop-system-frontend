@@ -16,7 +16,7 @@ import { PaymentsTableComponent } from '../payments-table/payments-table.compone
   imports: [CurrencyPipe, DatePipe, PaymentsTableComponent, RouterLink, StatusMessageComponent],
   template: `
     <section class="space-y-6">
-      <a routerLink="/treasury" class="text-sm text-stormy-teal hover:underline">→ العودة إلى الخزنة</a>
+      <a routerLink="/treasury" class="back-link">→ العودة إلى الخزنة</a>
       @if (deposit.isLoading() && !deposit.hasValue()) {
         <app-status-message type="loading" message="جاري التحميل..." />
       } @else if (deposit.error()) {

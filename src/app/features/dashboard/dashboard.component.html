@@ -107,6 +107,38 @@
           }
         </div>
 
+        @if (myTargets(); as sections) {
+          <div class="card p-0">
+            <div class="border-b border-stormy-teal-900 px-4 py-3">
+              <h2 class="font-semibold">تارجتي</h2>
+            </div>
+            <div class="divide-y divide-stormy-teal-900">
+              @for (s of sections; track s.title) {
+                <div class="space-y-3 px-4 py-3">
+                  <h3 class="text-xs font-semibold text-stormy-teal">{{ s.title }}</h3>
+                  @for (item of s.items; track item.label) {
+                    <div>
+                      <div class="flex flex-wrap items-baseline justify-between gap-2 text-sm">
+                        <p class="tabular-nums">
+                          <span class="font-medium">{{ item.label }}</span>
+                          {{ item.value | number: '1.0-2' }} من {{ item.goal | number: '1.0-0' }}
+                        </p>
+                        @if (item.progress >= 100) {
+                          <span class="text-xs font-semibold text-yale-blue">حققت التارجت ✓</span>
+                        }
+                      </div>
+                      <app-target-bar
+                        [progress]="item.progress"
+                        [label]="item.label + ' — ' + s.title"
+                      />
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+        }
+
         <!-- Needs attention: only what is not zero -->
         <div class="card p-0">
           <div class="border-b border-stormy-teal-900 px-4 py-3">
@@ -168,6 +200,29 @@
                     <p class="font-semibold">
                       {{ d.customers.pendingApproval }} عميل بانتظار الموافقة
                     </p>
+                    <span class="text-stormy-teal" aria-hidden="true">‹</span>
+                  </a>
+                </li>
+              }
+              @if (isManager && d.returns?.pending) {
+                <li>
+                  <a
+                    routerLink="/documents"
+                    [queryParams]="{ type: 'SALE_RETURN' }"
+                    class="flex items-center justify-between gap-3 px-4 py-3 hover:bg-alabaster-grey-900"
+                  >
+                    <p class="font-semibold">{{ d.returns!.pending }} مرتجع مستني الموافقة</p>
+                    <span class="text-stormy-teal" aria-hidden="true">‹</span>
+                  </a>
+                </li>
+              }
+              @if (d.invoices?.short) {
+                <li>
+                  <a
+                    routerLink="/inventory/cover"
+                    class="flex items-center justify-between gap-3 px-4 py-3 hover:bg-alabaster-grey-900"
+                  >
+                    <p class="font-semibold">{{ d.invoices!.short }} فاتورة فيها كمية ناقصة</p>
                     <span class="text-stormy-teal" aria-hidden="true">‹</span>
                   </a>
                 </li>

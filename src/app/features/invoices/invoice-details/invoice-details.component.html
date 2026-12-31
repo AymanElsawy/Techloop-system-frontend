@@ -1,9 +1,9 @@
 <section class="space-y-6">
   @if (invoice.value(); as inv) {
     <div class="flex flex-wrap gap-4 text-sm">
-      <a [routerLink]="['/customers', inv.customer.id]" class="text-stormy-teal hover:underline">→ العودة إلى العميل</a>
+      <a [routerLink]="['/customers', inv.customer.id]" class="back-link">→ العودة إلى العميل</a>
       @if (inv.visit) {
-        <a [routerLink]="['/visits', inv.visit.id]" class="text-stormy-teal hover:underline">→ العودة إلى الزيارة</a>
+        <a [routerLink]="['/visits', inv.visit.id]" class="back-link">→ العودة إلى الزيارة</a>
       }
     </div>
   }
@@ -60,6 +60,12 @@
       </p>
     }
 
+    @if (isShort(inv)) {
+      <p role="note" class="rounded-lg bg-soft-apricot-800 px-4 py-3 text-sm text-soft-apricot-200">
+        فيه كمية ناقصة. لما الصنف يدخل {{ inv.warehouse ? warehouseLabel(inv.warehouse.name) : 'المخزن' }}، تتغطى من تاب "تغطية فواتير" في المخزن.
+      </p>
+    }
+
     <dl class="card grid gap-5 sm:grid-cols-3">
       <div>
         <dt class="text-sm text-stormy-teal">العميل</dt>
@@ -100,8 +106,20 @@
           @for (item of inv.items; track item.product) {
             <tr>
               <td class="px-4 py-3">{{ item.name }}{{ item.unit ? ' (' + unitLabels[item.unit] + ')' : '' }}</td>
-              <td class="whitespace-nowrap px-4 py-3">{{ item.unitPrice | currency: 'EGP' : 'symbol' : '1.0-2' }}</td>
-              <td class="px-4 py-3">{{ item.quantity }}</td>
+              <td class="whitespace-nowrap px-4 py-3">
+                {{ item.unitPrice | currency: 'EGP' : 'symbol' : '1.0-2' }}
+                @if (isManager && belowList(item); as diff) {
+                  <p class="text-xs text-soft-apricot-200">
+                    تحت الليستة ({{ item.listPrice | currency: 'EGP' : 'symbol' : '1.0-2' }}) بـ {{ diff | currency: 'EGP' : 'symbol' : '1.0-2' }}
+                  </p>
+                }
+              </td>
+              <td class="px-4 py-3">
+                {{ item.quantity }}
+                @if (inv.status === Status.ACTIVE && item.shortQuantity) {
+                  <span class="ms-1 whitespace-nowrap rounded-full bg-soft-apricot-800 px-2 py-0.5 text-xs font-medium text-soft-apricot-200">ناقص {{ item.shortQuantity }}</span>
+                }
+              </td>
               @if (inv.discount) {
                 <td class="px-4 py-3">{{ item.discountPercent ? item.discountPercent + '%' : '—' }}</td>
               }
@@ -155,6 +173,6 @@
       </div>
     }
 
-    <app-attachments [attachments]="inv.attachments" [download]="downloadFn" [upload]="uploadFn" />
+    <app-attachments [attachments]="inv.attachments" [download]="downloadFn" [upload]="uploadFn" [remove]="removeFn" />
   }
 </section>

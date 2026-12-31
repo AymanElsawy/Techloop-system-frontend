@@ -14,6 +14,8 @@ import {
   VISIT_STATUS_LABELS,
 } from '../visits/models/visit.model';
 import { TargetPeriod, UserService } from './user.service';
+import { httpErrorMessage } from '../../core/http/http-error';
+import { PaymentMethod } from '../invoices/models/invoice.model';
 
 /** One section's page of an already loaded list; back to page 1 when the list or page size changes. */
 function pageOf<T>(list: () => T[] | undefined) {
@@ -47,6 +49,7 @@ export class RepDetailComponent {
   readonly year = input<string>();
 
   private readonly users = inject(UserService);
+  protected readonly currentYear = new Date().getFullYear();
 
   protected readonly yearly = linkedSignal(() => !!this.year());
   protected readonly selectedMonth = linkedSignal(() => this.month() || thisMonth());
@@ -79,6 +82,23 @@ export class RepDetailComponent {
   protected readonly purposeLabels = VISIT_PURPOSE_LABELS;
   protected readonly statusLabels = VISIT_STATUS_LABELS;
   protected readonly statusClasses = VISIT_STATUS_CLASSES;
+
+
+  protected closeCommission(repName: string, year: number, openSales: number, openCollected: number, endService = false): void {
+    const salesRate = Number(window.prompt('نسبة العمولة على البيع %', '0'));
+    if (!Number.isFinite(salesRate) || salesRate < 0 || salesRate > 100) return;
+    const collectionRate = Number(window.prompt('نسبة العمولة على التحصيل %', '0'));
+    if (!Number.isFinite(collectionRate) || collectionRate < 0 || collectionRate > 100) return;
+    const commission = Math.round((openSales * salesRate / 100 + openCollected * collectionRate / 100) * 100) / 100;
+    const paid = window.confirm(`العمولة ${commission} جنيه. موافق للصرف من النقدي؟ اختار إلغاء للتسجيل بدون صرف.`);
+    if (endService && !window.confirm(`حساب ${repName} هيتقفل ومش هيقدر يدخل. تأكيد؟`)) return;
+    this.users.closeCommission(this.id(), { year, salesRate, collectionRate, commission, ...(paid && commission > 0 ? { payFrom: PaymentMethod.CASH } : {}), endService }).subscribe({ next: () => this.report.reload(), error: e => window.alert(httpErrorMessage(e, 'تعذر التقفيل')) });
+  }
+  protected cancelClosing(id: string): void {
+    const reason = window.prompt('سبب إلغاء التقفيل (3 أحرف على الأقل)');
+    if (!reason || reason.trim().length < 3) return;
+    this.users.cancelClosing(id, reason).subscribe({ next: () => this.report.reload(), error: e => window.alert(httpErrorMessage(e, 'تعذر إلغاء التقفيل')) });
+  }
 
   protected setMonth(event: Event): void {
     const value = (event.target as HTMLInputElement).value;

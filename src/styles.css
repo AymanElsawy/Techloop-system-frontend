@@ -6,72 +6,73 @@
 @theme {
   --font-sans: 'Cairo', ui-sans-serif, system-ui, sans-serif;
 
-  --color-graphite: #111c22;
-  --color-graphite-100: #0c1418;
-  --color-graphite-200: #111c22;
-  --color-graphite-300: #111c22;
-  --color-graphite-400: #233843;
-  --color-graphite-500: #111c22;
-  --color-graphite-600: #345565;
-  --color-graphite-700: #457187;
-  --color-graphite-800: #78a4ba;
-  --color-graphite-900: #bcd1dc;
+  --color-graphite: #003049;
+  --color-graphite-100: #000a0f;
+  --color-graphite-200: #00131d;
+  --color-graphite-300: #001d2c;
+  --color-graphite-400: #145b78;
+  --color-graphite-500: #003049;
+  --color-graphite-600: #1f5675;
+  --color-graphite-700: #669bbc;
+  --color-graphite-800: #c2d7e4;
+  --color-graphite-900: #e0ebf2;
 
-  --color-stormy-teal: #045d95;
-  --color-stormy-teal-100: #011623;
-  --color-stormy-teal-200: #011f32;
-  --color-stormy-teal-300: #033e63;
-  --color-stormy-teal-400: #033e63;
-  --color-stormy-teal-500: #045d95;
-  --color-stormy-teal-600: #057dc7;
-  --color-stormy-teal-700: #0a85c2;
-  --color-stormy-teal-800: #9edbfa;
-  --color-stormy-teal-900: #cfedfc;
+  --color-stormy-teal: #2f6585;
+  --color-stormy-teal-100: #0b1c27;
+  --color-stormy-teal-200: #153043;
+  --color-stormy-teal-300: #1f4760;
+  --color-stormy-teal-400: #24536e;
+  --color-stormy-teal-500: #2f6585;
+  --color-stormy-teal-600: #4a80a1;
+  --color-stormy-teal-700: #669bbc;
+  --color-stormy-teal-800: #b3cddd;
+  --color-stormy-teal-900: #e0ebf2;
 
-  --color-alabaster-grey: #bcd1dc;
-  --color-alabaster-grey-100: #111c22;
-  --color-alabaster-grey-200: #345565;
-  --color-alabaster-grey-300: #578da8;
-  --color-alabaster-grey-400: #9abbcb;
-  --color-alabaster-grey-500: #bcd1dc;
-  --color-alabaster-grey-600: #dde8ee;
-  --color-alabaster-grey-700: #dde8ee;
-  --color-alabaster-grey-800: #eef4f6;
-  --color-alabaster-grey-900: #e7f6fe;
+  --color-alabaster-grey: #669bbc;
+  --color-alabaster-grey-100: #001d2c;
+  --color-alabaster-grey-200: #1f5675;
+  --color-alabaster-grey-300: #4a80a1;
+  --color-alabaster-grey-400: #85b0ca;
+  --color-alabaster-grey-500: #b3cddd;
+  --color-alabaster-grey-600: #e0ebf2;
+  --color-alabaster-grey-700: #e0ebf2;
+  --color-alabaster-grey-800: #f5f8fa;
+  --color-alabaster-grey-900: #eef4f8;
 
-  --color-yale-blue: #233843;
-  --color-yale-blue-100: #0c1418;
-  --color-yale-blue-200: #111c22;
-  --color-yale-blue-300: #111c22;
-  --color-yale-blue-400: #345565;
-  --color-yale-blue-500: #233843;
-  --color-yale-blue-600: #457187;
-  --color-yale-blue-700: #578da8;
-  --color-yale-blue-800: #bcd1dc;
-  --color-yale-blue-900: #dde8ee;
+  --color-yale-blue: #003049;
+  --color-yale-blue-100: #000a0f;
+  --color-yale-blue-200: #00131d;
+  --color-yale-blue-300: #001d2c;
+  --color-yale-blue-400: #145b78;
+  --color-yale-blue-500: #003049;
+  --color-yale-blue-600: #1f5675;
+  --color-yale-blue-700: #669bbc;
+  --color-yale-blue-800: #c2d7e4;
+  --color-yale-blue-900: #e0ebf2;
 
-  /* Status colors: warning (apricot) and danger (coral). */
-  --color-soft-apricot: #fed9b7;
-  --color-soft-apricot-100: #562a01;
-  --color-soft-apricot-200: #ad5503;
-  --color-soft-apricot-300: #fb800c;
-  --color-soft-apricot-400: #fdad62;
-  --color-soft-apricot-500: #fed9b7;
-  --color-soft-apricot-600: #fee2c7;
-  --color-soft-apricot-700: #fee9d5;
-  --color-soft-apricot-800: #fff0e3;
-  --color-soft-apricot-900: #fff8f1;
+  /* Light palette: deep-space-blue #003049, steel-blue #669bbc, papaya-whip #fdf0d5,
+     brick-red #c1121f, molten-lava #780000. Status colors: warning (amber from papaya) and danger (red). */
+  --color-soft-apricot: #f7dfa8;
+  --color-soft-apricot-100: #3d2c08;
+  --color-soft-apricot-200: #6b4e12;
+  --color-soft-apricot-300: #a8781a;
+  --color-soft-apricot-400: #d9a740;
+  --color-soft-apricot-500: #f3d795;
+  --color-soft-apricot-600: #f5dca3;
+  --color-soft-apricot-700: #f0d391;
+  --color-soft-apricot-800: #f7dfa8;
+  --color-soft-apricot-900: #fae9c2;
 
-  --color-vibrant-coral: #ff3333;
-  --color-vibrant-coral-100: #660000;
-  --color-vibrant-coral-200: #990000;
-  --color-vibrant-coral-300: #cc0000;
-  --color-vibrant-coral-400: #cc0000;
-  --color-vibrant-coral-500: #ff3333;
-  --color-vibrant-coral-600: #ff6666;
-  --color-vibrant-coral-700: #ff9999;
-  --color-vibrant-coral-800: #ffcccc;
-  --color-vibrant-coral-900: #ffe5e5;
+  --color-vibrant-coral: #c1121f;
+  --color-vibrant-coral-100: #3d0000;
+  --color-vibrant-coral-200: #5c0000;
+  --color-vibrant-coral-300: #780000;
+  --color-vibrant-coral-400: #c1121f;
+  --color-vibrant-coral-500: #c1121f;
+  --color-vibrant-coral-600: #d9515b;
+  --color-vibrant-coral-700: #e89097;
+  --color-vibrant-coral-800: #f5cbce;
+  --color-vibrant-coral-900: #fbe8e9;
 
   --color-surface: #ffffff;
 
@@ -106,10 +107,15 @@
     active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50;
 }
 @utility btn-primary {
-  @apply btn bg-stormy-teal text-white shadow-[0_1px_0_rgb(35_56_67/0.25)] hover:bg-stormy-teal-400 dark:bg-orange dark:text-black dark:hover:bg-orange-600;
+  @apply btn bg-yale-blue text-white shadow-[0_1px_0_rgb(35_56_67/0.25)] hover:bg-yale-blue-600 dark:bg-orange dark:text-black dark:hover:bg-orange-600;
 }
 @utility btn-outline {
   @apply btn border border-stormy-teal bg-surface text-stormy-teal hover:bg-stormy-teal-900/60;
+}
+/* "→ العودة إلى …" at the top of a page: its own color so it stands out from ordinary links. */
+@utility back-link {
+  @apply inline-flex w-fit items-center rounded-lg bg-yale-blue px-3 py-1.5 text-sm font-semibold text-soft-apricot-800 transition hover:bg-yale-blue-600 dark:bg-orange dark:text-black dark:hover:bg-orange-600
+    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stormy-teal;
 }
 @utility card {
   @apply rounded-xl border border-stormy-teal-900 bg-surface p-5 shadow-[0_1px_2px_rgb(35_56_67/0.05),0_4px_12px_-6px_rgb(35_56_67/0.08)];
@@ -161,7 +167,7 @@
 
 @layer base {
   body {
-    @apply bg-alabaster-grey-800 text-graphite;
+    @apply bg-surface text-graphite dark:bg-alabaster-grey-800;
   }
   /* Single-line fields share the button height so filter rows line up. */
   input.form-input:not([type='file']),
@@ -192,7 +198,7 @@ select.form-input {
   cursor: pointer;
   padding-inline-end: 2.5rem;
   min-width: 10rem;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23045d95' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%232f6585' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: left 0.75rem center;
   background-size: 1.1rem;

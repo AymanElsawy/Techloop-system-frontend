@@ -1,9 +1,9 @@
 <section class="space-y-6">
   @if (collection.value(); as col) {
     <div class="flex flex-wrap gap-4 text-sm">
-      <a [routerLink]="['/customers', col.customer.id]" class="text-stormy-teal hover:underline">→ العودة إلى العميل</a>
+      <a [routerLink]="['/customers', col.customer.id]" class="back-link">→ العودة إلى العميل</a>
       @if (col.visit) {
-        <a [routerLink]="['/visits', col.visit.id]" class="text-stormy-teal hover:underline">→ العودة إلى الزيارة</a>
+        <a [routerLink]="['/visits', col.visit.id]" class="back-link">→ العودة إلى الزيارة</a>
       }
     </div>
   }
@@ -99,6 +99,6 @@
       }
     </dl>
 
-    <app-attachments [attachments]="col.attachments" [download]="downloadFn" [upload]="uploadFn" />
+    <app-attachments [attachments]="col.attachments" [download]="downloadFn" [upload]="uploadFn" [remove]="removeFn" />
   }
 </section>

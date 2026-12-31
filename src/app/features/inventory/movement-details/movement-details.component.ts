@@ -15,7 +15,7 @@ import { InventoryService } from '../services/inventory.service';
   imports: [DatePipe, RouterLink, StatusMessageComponent],
   template: `
     <section class="space-y-6">
-      <a routerLink="/inventory/movements" class="text-sm text-stormy-teal hover:underline">→ سجل الحركات</a>
+      <a routerLink="/inventory/movements" class="back-link">→ سجل الحركات</a>
       @if (movement.isLoading() && !movement.hasValue()) {
         <app-status-message type="loading" message="جاري التحميل..." />
       } @else if (movement.error()) {

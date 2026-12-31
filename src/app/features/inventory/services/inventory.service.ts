@@ -128,7 +128,10 @@ export class InventoryService {
   }
 
   /** تسوية جرد: the counted quantity per product; the backend records the difference. */
-  adjust(warehouseId: string, data: { items: { productId: string; counted: number }[]; reason: string }): Observable<Movement> {
+  adjust(
+    warehouseId: string,
+    data: { repId?: string; items: { productId: string; counted: number }[]; reason: string },
+  ): Observable<Movement> {
     return this.http
       .post<ApiResponse<Movement>>(`${this.url}/warehouses/${warehouseId}/adjust`, data)
       .pipe(map(({ data }) => data));

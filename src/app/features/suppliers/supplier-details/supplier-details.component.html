@@ -1,5 +1,5 @@
 <section class="space-y-6">
-  <a routerLink="/suppliers" class="text-sm text-stormy-teal hover:underline">→ العودة إلى الموردين</a>
+  <a routerLink="/suppliers" class="back-link">→ العودة إلى الموردين</a>
 
   @if (supplier.isLoading() && !supplier.hasValue()) {
     <app-status-message type="loading" message="جاري تحميل المورد..." />

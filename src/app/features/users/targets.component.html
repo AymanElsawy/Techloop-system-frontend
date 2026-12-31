@@ -54,7 +54,7 @@
             <th scope="col" class="px-4 py-3 font-semibold">المندوب</th>
             <th scope="col" class="px-4 py-3 font-semibold">المبيعات / التارجت</th>
             <th scope="col" class="px-4 py-3 font-semibold">التحصيل / التارجت</th>
-            <th scope="col" class="px-4 py-3 font-semibold">نسب العمولة</th>
+            
             <th scope="col" class="px-4 py-3 font-semibold">العمولة</th>
             <th scope="col" class="px-4 py-3"><span class="sr-only">إجراءات</span></th>
           </tr>
@@ -82,12 +82,7 @@
                   <p class="text-xs text-stormy-teal">مرتجع {{ r.returns | currency: 'EGP' : 'symbol' : '1.0-2' }}</p>
                 }
                 @if (r.salesProgress !== null) {
-                  <div class="mt-1 flex items-center gap-2">
-                    <div class="h-2 flex-1 overflow-hidden rounded-full bg-alabaster-grey-800">
-                      <div class="h-full rounded-full" [class]="barClass(r.salesProgress)" [style.width.%]="r.salesProgress"></div>
-                    </div>
-                    <span class="w-10 text-xs font-semibold tabular-nums">{{ r.salesProgress }}%</span>
-                  </div>
+                  <app-target-bar [progress]="r.salesProgress" label="تارجت المبيعات" />
                 }
               </td>
               <td class="min-w-52 px-4 py-3">
@@ -96,18 +91,10 @@
                   <span class="text-stormy-teal">/ {{ r.collectionGoal ? (r.collectionGoal | currency: 'EGP' : 'symbol' : '1.0-0') : 'بدون تارجت' }}</span>
                 </p>
                 @if (r.collectionProgress !== null) {
-                  <div class="mt-1 flex items-center gap-2">
-                    <div class="h-2 flex-1 overflow-hidden rounded-full bg-alabaster-grey-800">
-                      <div class="h-full rounded-full" [class]="barClass(r.collectionProgress)" [style.width.%]="r.collectionProgress"></div>
-                    </div>
-                    <span class="w-10 text-xs font-semibold tabular-nums">{{ r.collectionProgress }}%</span>
-                  </div>
+                  <app-target-bar [progress]="r.collectionProgress" label="تارجت التحصيل" />
                 }
               </td>
-              <td class="px-4 py-3 text-xs">
-                <p>مبيعات {{ r.salesCommissionRate }}%</p>
-                <p>تحصيل {{ r.collectionCommissionRate }}%</p>
-              </td>
+              
               <td class="px-4 py-3 font-bold tabular-nums">{{ r.commission | currency: 'EGP' : 'symbol' : '1.0-2' }}</td>
               <td class="px-4 py-3">
                 <a routerLink="/targets/print" [queryParams]="printParams(r.id)"
@@ -121,7 +108,7 @@
             </tr>
             @if (editingId() === r.id) {
               <tr class="bg-alabaster-grey-800">
-                <td colspan="6" class="px-4 py-3">
+                <td colspan="5" class="px-4 py-3">
                   <form [formGroup]="form" (submit)="save($event, r)" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
                     <div>
                       <label [for]="'st-' + r.id" class="form-label">تارجت المبيعات (شهري)</label>
@@ -138,14 +125,6 @@
                     <div>
                       <label [for]="'yct-' + r.id" class="form-label">تارجت التحصيل (سنوي)</label>
                       <input [id]="'yct-' + r.id" type="number" min="0" formControlName="yearlyCollectionTarget" class="form-input" placeholder="بدون" />
-                    </div>
-                    <div>
-                      <label [for]="'sr-' + r.id" class="form-label">عمولة المبيعات %</label>
-                      <input [id]="'sr-' + r.id" type="number" min="0" max="100" step="0.1" formControlName="salesCommissionRate" class="form-input" />
-                    </div>
-                    <div>
-                      <label [for]="'cr-' + r.id" class="form-label">عمولة التحصيل %</label>
-                      <input [id]="'cr-' + r.id" type="number" min="0" max="100" step="0.1" formControlName="collectionCommissionRate" class="form-input" />
                     </div>
                     <div class="flex gap-3 sm:col-span-2">
                       <button type="submit" class="btn-primary" [disabled]="form.invalid || saving()">

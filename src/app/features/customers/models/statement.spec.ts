@@ -2,7 +2,7 @@ import { Collection, CollectionStatus } from '../../collections/models/collectio
 import { Invoice, InvoiceStatus, PaymentMethod } from '../../invoices/models/invoice.model';
 import { ChequeStatus, DepositStatus } from '../../treasury/models/treasury.model';
 import { buildStatement } from './statement';
-import { ReturnStatus, SalesReturn } from '../../returns/returns.model';
+import { ReturnStatus, SalesReturn, returnedByProduct } from '../../returns/returns.model';
 
 const person = { id: 'u', name: 'Rep' };
 const invoice = (id: string, date: string, total: number, paid: number, status = InvoiceStatus.ACTIVE) =>
@@ -44,18 +44,37 @@ describe('buildStatement', () => {
     ]);
   });
 
-  it('deducts active sales returns and ignores cancelled ones', () => {
+  it('deducts active sales returns and ignores cancelled, pending and rejected ones', () => {
     const ret = (id: string, date: string, total: number, status = ReturnStatus.ACTIVE) =>
       ({ id, number: 1, createdAt: date, total, status, createdBy: person }) as SalesReturn;
     const lines = buildStatement(
       [invoice('I1', '2026-09-01', 1000, 0)],
       [],
-      [ret('R1', '2026-09-02', 300), ret('RX', '2026-09-03', 999, ReturnStatus.CANCELLED)],
+      [
+        ret('R1', '2026-09-02', 300),
+        ret('RP', '2026-09-03', 200, ReturnStatus.PENDING),
+        ret('RR', '2026-09-04', 150, ReturnStatus.REJECTED),
+        ret('RX', '2026-09-05', 999, ReturnStatus.CANCELLED),
+      ],
     );
-    expect(lines.map((l) => [l.kind, l.balance])).toEqual([
-      ['return', null],
-      ['return', 700],
-      ['invoice', 1000],
+    expect(lines.map((l) => [l.id, l.status, l.balance])).toEqual([
+      ['RX', ReturnStatus.CANCELLED, null],
+      ['RR', ReturnStatus.REJECTED, null],
+      ['RP', ReturnStatus.PENDING, null],
+      ['R1', ReturnStatus.ACTIVE, 700],
+      ['I1', undefined, 1000],
     ]);
+  });
+
+  it('returnedByProduct counts active and pending returns only', () => {
+    const ret = (status: ReturnStatus, quantity: number) =>
+      ({ status, items: [{ product: 'p1', name: 'P', unit: null, unitPrice: 10, quantity, total: quantity * 10 }] }) as SalesReturn;
+    const map = returnedByProduct([
+      ret(ReturnStatus.ACTIVE, 2),
+      ret(ReturnStatus.PENDING, 3),
+      ret(ReturnStatus.REJECTED, 4),
+      ret(ReturnStatus.CANCELLED, 5),
+    ]);
+    expect(map.get('p1')).toBe(5);
   });
 });

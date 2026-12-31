@@ -1,5 +1,5 @@
 <section class="mx-auto max-w-2xl space-y-6">
-  <a [routerLink]="['/customers', id()]" class="text-sm text-stormy-teal hover:underline">→ العودة إلى العميل</a>
+  <a [routerLink]="['/customers', id()]" class="back-link">→ العودة إلى العميل</a>
   <div>
     <h1 class="text-2xl font-bold">فاتورة تحصيل</h1>
     @if (customer.value(); as c) {
@@ -85,21 +85,26 @@
       <div class="card space-y-4">
         <h2 class="font-semibold">المرفقات</h2>
         <div class="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label for="receipt" class="form-label">صورة الإيصال (اختياري)</label>
-            <input id="receipt" type="file" [accept]="accept" class="form-input" (change)="pickFile($event, AttachmentKind.RECEIPT)" />
-          </div>
+          <app-image-upload
+            label="صورة الإيصال (اختياري)"
+            [file]="receipt()"
+            [progress]="progress()[AttachmentKind.RECEIPT] ?? null"
+            [disabled]="saving()"
+            (picked)="receipt.set($event)"
+            (removed)="receipt.set(null)"
+          />
           @if (isCheque()) {
-            <div>
-              <label for="cheque-file" class="form-label">صورة الشيك (اختياري)</label>
-              <input id="cheque-file" type="file" [accept]="accept" class="form-input" (change)="pickFile($event, AttachmentKind.CHEQUE)" />
-            </div>
+            <app-image-upload
+              label="صورة الشيك (اختياري)"
+              [file]="chequeImage()"
+              [progress]="progress()[AttachmentKind.CHEQUE] ?? null"
+              [disabled]="saving()"
+              (picked)="chequeImage.set($event)"
+              (removed)="chequeImage.set(null)"
+            />
           }
         </div>
-        <p class="text-xs text-stormy-teal">صور أو PDF، بحد أقصى 5 ميجابايت. يمكن رفعها لاحقًا من صفحة التحصيل.</p>
-        @if (fileError(); as message) {
-          <p class="form-error" role="alert">{{ message }}</p>
-        }
+        <p class="text-xs text-stormy-teal">يمكن رفعها لاحقًا من صفحة التحصيل.</p>
       </div>
 
       <div class="card">

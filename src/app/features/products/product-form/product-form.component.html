@@ -1,5 +1,5 @@
 <section class="mx-auto max-w-2xl space-y-6">
-  <a routerLink="/inventory/products" class="text-sm text-stormy-teal hover:underline">→ العودة إلى الأصناف</a>
+  <a routerLink="/inventory/products" class="back-link">→ العودة إلى الأصناف</a>
   <h1 class="text-2xl font-bold">{{ id() ? 'تعديل صنف' : 'صنف جديد' }}</h1>
 
   @if (loading()) {
@@ -22,11 +22,11 @@
 
       <div class="grid gap-5 sm:grid-cols-3">
         <div>
-          <label for="price" class="form-label">سعر البيع (ج.م) *</label>
+          <label for="price" class="form-label">سعر الليستة (ج.م) *</label>
           <input id="price" type="number" min="0" step="0.01" inputmode="decimal" formControlName="price" class="form-input" dir="ltr"
             [attr.aria-invalid]="form.controls.price.invalid && form.controls.price.touched" aria-describedby="price-error" />
           @if (form.controls.price.touched && form.controls.price.invalid) {
-            <p id="price-error" class="form-error">سعر البيع مطلوب ولا يقل عن 0.</p>
+            <p id="price-error" class="form-error">سعر الليستة مطلوب ولا يقل عن 0.</p>
           }
         </div>
         <div>

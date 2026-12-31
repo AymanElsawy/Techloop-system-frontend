@@ -8,6 +8,7 @@ import { debounceTime } from 'rxjs';
 import { httpErrorMessage } from '../../core/http/http-error';
 import { PagerComponent } from '../../shared/components/pager/pager.component';
 import { StatusMessageComponent } from '../../shared/components/status-message/status-message.component';
+import { TargetBarComponent } from '../../shared/components/target-bar/target-bar.component';
 import { pagedResource } from '../../shared/paged';
 import { TargetPeriod, TargetRow, UserService } from './user.service';
 
@@ -16,7 +17,7 @@ const thisMonth = () => new Date().toLocaleDateString('en-CA').slice(0, 7); // Y
 /** التارجت والعمولات: each rep's monthly / yearly targets, progress and commission (managers only). */
 @Component({
   selector: 'app-targets',
-  imports: [CurrencyPipe, PagerComponent, ReactiveFormsModule, RouterLink, StatusMessageComponent],
+  imports: [CurrencyPipe, PagerComponent, ReactiveFormsModule, RouterLink, StatusMessageComponent, TargetBarComponent],
   templateUrl: './targets.component.html',
 })
 export class TargetsComponent {
@@ -47,8 +48,6 @@ export class TargetsComponent {
     collectionTarget: new FormControl<number | null>(null, Validators.min(0)),
     yearlySalesTarget: new FormControl<number | null>(null, Validators.min(0)),
     yearlyCollectionTarget: new FormControl<number | null>(null, Validators.min(0)),
-    salesCommissionRate: new FormControl<number | null>(0, [Validators.min(0), Validators.max(100)]),
-    collectionCommissionRate: new FormControl<number | null>(0, [Validators.min(0), Validators.max(100)]),
   });
 
   /** /targets/print query: the period, plus the rep for a single-rep report. */
@@ -68,8 +67,6 @@ export class TargetsComponent {
       collectionTarget: rep.collectionTarget,
       yearlySalesTarget: rep.yearlySalesTarget,
       yearlyCollectionTarget: rep.yearlyCollectionTarget,
-      salesCommissionRate: rep.salesCommissionRate,
-      collectionCommissionRate: rep.collectionCommissionRate,
     });
     this.editingId.set(rep.id);
   }
@@ -85,8 +82,6 @@ export class TargetsComponent {
         collectionTarget: v.collectionTarget || null,
         yearlySalesTarget: v.yearlySalesTarget || null,
         yearlyCollectionTarget: v.yearlyCollectionTarget || null,
-        salesCommissionRate: v.salesCommissionRate ?? 0,
-        collectionCommissionRate: v.collectionCommissionRate ?? 0,
       })
       .subscribe({
         next: () => {
@@ -100,12 +95,5 @@ export class TargetsComponent {
           this.feedback.set({ ok: false, message: httpErrorMessage(err, 'تعذر حفظ التارجت.') });
         },
       });
-  }
-
-  /** Bar colour: reached / halfway / below. */
-  protected barClass(progress: number): string {
-    if (progress >= 100) return 'bg-yale-blue';
-    if (progress >= 50) return 'bg-soft-apricot-300';
-    return 'bg-vibrant-coral-400';
   }
 }

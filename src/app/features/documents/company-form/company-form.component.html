@@ -35,22 +35,16 @@
           <input id="c-cr" class="form-input" formControlName="commercialRegister" dir="ltr" />
         </div>
       </div>
-      <div>
-        <span class="form-label">اللوجو</span>
-        <div class="flex flex-wrap items-center gap-3">
-          @if (logo(); as src) {
-            <img [src]="src" alt="لوجو الشركة" class="max-h-20 max-w-40 rounded border border-stormy-teal-900 bg-white object-contain p-1" />
-          }
-          <label class="btn-outline cursor-pointer">
-            {{ logo() ? 'تغيير اللوجو' : 'رفع لوجو' }}
-            <input type="file" accept="image/png,image/jpeg" class="sr-only" (change)="pickLogo($event)" />
-          </label>
-          @if (logo()) {
-            <button type="button" class="text-sm text-vibrant-coral-300 hover:underline" (click)="logo.set(null)">حذف</button>
-          }
-        </div>
-        <p class="mt-1 text-xs text-stormy-teal">PNG أو JPG، أقصى حجم 300 كيلوبايت. بيظهر في رأس كل فاتورة.</p>
-      </div>
+      <app-image-upload
+        label="اللوجو (بيظهر في رأس كل فاتورة)"
+        hint="PNG أو JPG · بحد أقصى 300 كيلوبايت"
+        accept="image/png,image/jpeg"
+        [maxBytes]="300 * 1024"
+        [maxSide]="600"
+        [src]="logo()"
+        (picked)="pickLogo($event)"
+        (removed)="logo.set(null)"
+      />
       <div>
         <label class="form-label" for="c-footer">ملاحظة أسفل الفاتورة</label>
         <textarea id="c-footer" class="form-input" rows="2" formControlName="footer" placeholder="مثال: البضاعة المباعة لا ترد ولا تستبدل"></textarea>

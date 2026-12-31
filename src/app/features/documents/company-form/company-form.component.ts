@@ -8,6 +8,7 @@ import { of } from 'rxjs';
 import { UserRole } from '../../../core/auth/auth.models';
 import { AuthService } from '../../../core/auth/auth.service';
 import { httpErrorMessage } from '../../../core/http/http-error';
+import { ImageUploadComponent } from '../../../shared/components/image-upload/image-upload.component';
 import { StatusMessageComponent } from '../../../shared/components/status-message/status-message.component';
 import { Backup, Company } from '../documents.model';
 import { DocumentsService } from '../documents.service';
@@ -15,7 +16,7 @@ import { DocumentsService } from '../documents.service';
 /** /company — details printed on every document. Managers only. */
 @Component({
   selector: 'app-company-form',
-  imports: [DatePipe, DecimalPipe, ReactiveFormsModule, StatusMessageComponent],
+  imports: [DatePipe, DecimalPipe, ImageUploadComponent, ReactiveFormsModule, StatusMessageComponent],
   templateUrl: './company-form.component.html',
 })
 export class CompanyFormComponent {
@@ -68,15 +69,8 @@ export class CompanyFormComponent {
     });
   }
 
-  protected pickLogo(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    input.value = '';
-    if (!file) return;
-    if (!['image/png', 'image/jpeg'].includes(file.type) || file.size > 300 * 1024) {
-      this.message.set({ ok: false, text: 'اللوجو لازم يكون PNG أو JPG وأقل من 300 كيلوبايت.' });
-      return;
-    }
+  /** Kept inline as a data URL; saved with the form. */
+  protected pickLogo(file: File): void {
     const reader = new FileReader();
     reader.onload = () => this.logo.set(reader.result as string);
     reader.readAsDataURL(file);

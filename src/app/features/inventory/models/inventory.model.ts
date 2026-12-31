@@ -74,6 +74,8 @@ export interface StockRow {
   id: string;
   product: StockProduct;
   quantity: number;
+  /** In `products` only: what invoices sold from this warehouse still miss of it. */
+  needed?: number;
 }
 
 export interface RepCustody {
@@ -83,7 +85,10 @@ export interface RepCustody {
 
 export interface WarehouseDetails {
   warehouse: Warehouse;
+  /** What's there now, e.g. to issue from. */
   stock: StockRow[];
+  /** Every product, even at 0 (the list to show). */
+  products: StockRow[];
   reps: RepCustody[];
 }
 
@@ -91,6 +96,8 @@ export interface MyStock {
   warehouse: Warehouse | null;
   custody: StockRow[];
   warehouseStock: StockRow[];
+  /** Every product with its quantity in the rep's warehouse, even at 0. */
+  products: StockRow[];
 }
 
 export interface Movement {

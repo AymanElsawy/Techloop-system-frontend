@@ -25,6 +25,7 @@ import { InvoiceService } from '../../invoices/services/invoice.service';
 import { CollectionService } from '../../collections/services/collection.service';
 import { StatementLine, buildStatement } from '../models/statement';
 import { ReturnsService } from '../../returns/returns.service';
+import { ReturnStatus } from '../../returns/returns.model';
 
 const LINE_ROUTES: Record<StatementLine['kind'], string> = {
   invoice: '/invoices',
@@ -54,6 +55,7 @@ export class CustomerDetailsComponent {
   readonly id = input.required<string>();
 
   protected readonly Status = CustomerStatus;
+  protected readonly ReturnStatus = ReturnStatus;
   protected readonly statusLabels = CUSTOMER_STATUS_LABELS;
   protected readonly statusClasses = CUSTOMER_STATUS_CLASSES;
   protected readonly typeLabels = CUSTOMER_TYPE_LABELS;

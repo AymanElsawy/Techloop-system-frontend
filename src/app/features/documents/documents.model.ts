@@ -72,7 +72,7 @@ export interface DocumentRow {
   amount: number | null;
   /** Items count for custody moves / purchases. */
   quantity: number | null;
-  status: 'ACTIVE' | 'CANCELLED';
+  status: 'ACTIVE' | 'CANCELLED' | 'PENDING' | 'REJECTED';
 }
 
 export interface DocumentFilters {

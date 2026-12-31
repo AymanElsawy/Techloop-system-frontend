@@ -3,6 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 
 import { environment } from '../../../../environments/environment';
+import { OnProgress, uploadWithProgress } from '../../../core/http/upload';
 import { ApiResponse } from '../../../core/models/api-response';
 import { AttachmentKind, CreateInvoiceRequest, Invoice } from '../models/invoice.model';
 
@@ -14,6 +15,16 @@ export class InvoiceService {
   getInvoices(filters: { customerId?: string; visitId?: string } = {}): Observable<Invoice[]> {
     const params = new HttpParams({ fromObject: { ...filters } });
     return this.http.get<ApiResponse<Invoice[]>>(this.url, { params }).pipe(map(({ data }) => data));
+  }
+
+  /** Managers, or a warehouse rep (their warehouse, no prices): active invoices with goods not handed over yet, oldest first (items carry `available`). */
+  getShortInvoices(): Observable<Invoice[]> {
+    return this.http.get<ApiResponse<Invoice[]>>(`${this.url}/short`).pipe(map(({ data }) => data));
+  }
+
+  /** Managers, or the warehouse rep of its warehouse: hands over what the invoice's warehouse has now of the missing goods. */
+  coverInvoice(id: string): Observable<Invoice> {
+    return this.http.post<ApiResponse<Invoice>>(`${this.url}/${id}/cover`, {}).pipe(map(({ data }) => data));
   }
 
   getInvoice(id: string): Observable<Invoice> {
@@ -30,12 +41,16 @@ export class InvoiceService {
       .pipe(map(({ data }) => data));
   }
 
-  uploadAttachment(id: string, kind: AttachmentKind, file: File): Observable<Invoice> {
+  uploadAttachment(id: string, kind: AttachmentKind, file: File, onProgress?: OnProgress): Observable<Invoice> {
     const body = new FormData();
     body.append('kind', kind);
     body.append('file', file);
+    return uploadWithProgress<Invoice>(this.http, `${this.url}/${id}/attachments`, body, onProgress);
+  }
+
+  deleteAttachment(id: string, attachmentId: string): Observable<Invoice> {
     return this.http
-      .post<ApiResponse<Invoice>>(`${this.url}/${id}/attachments`, body)
+      .delete<ApiResponse<Invoice>>(`${this.url}/${id}/attachments/${attachmentId}`)
       .pipe(map(({ data }) => data));
   }
 

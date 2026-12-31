@@ -1,5 +1,5 @@
 <section class="mx-auto max-w-2xl space-y-6">
-  <a [routerLink]="id() ? ['/customers', id()] : '/customers'" class="text-sm text-stormy-teal hover:underline">→ رجوع</a>
+  <a [routerLink]="id() ? ['/customers', id()] : '/customers'" class="back-link">→ رجوع</a>
   <h1 class="text-2xl font-bold">{{ id() ? 'تعديل العميل' : 'عميل جديد' }}</h1>
 
   @if (!isManager && !id()) {

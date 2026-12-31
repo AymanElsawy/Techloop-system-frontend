@@ -1,5 +1,5 @@
 <section class="space-y-6">
-  <a routerLink="/targets" [queryParams]="period()" class="text-sm text-stormy-teal hover:underline"
+  <a routerLink="/targets" [queryParams]="period()" class="back-link"
     >→ العودة إلى المناديب</a
   >
 
@@ -79,6 +79,14 @@
         class="btn-outline whitespace-nowrap"
         >طباعة التقرير</a
       >
+      @if (report.value()?.warehouse; as w) {
+        <a
+          [routerLink]="['/inventory/warehouses', w.id, 'count']"
+          [queryParams]="{ repId: id() }"
+          class="btn-outline whitespace-nowrap"
+          >جرد العهدة</a
+        >
+      }
     </div>
   </div>
 
@@ -126,9 +134,27 @@
           {{ r.rep.commission | currency: 'EGP' : 'symbol' : '1.0-2' }}
         </p>
         <p class="text-xs text-stormy-teal">
-          مبيعات {{ r.rep.salesCommissionRate }}% · تحصيل {{ r.rep.collectionCommissionRate }}%
+          العمولة من التقفيلات المعتمدة
         </p>
       </div>
+      @if (yearly()) {
+      <div class="card sm:col-span-2 lg:col-span-4 space-y-3">
+        <h2 class="font-bold">العمولة والتقفيلات</h2>
+        @for (c of r.rep.closings; track c.id) {
+          <div class="flex flex-wrap justify-between gap-2 border-b border-stormy-teal-900 py-2 text-sm">
+            <span>{{ c.closedAt | date:'shortDate' }} · بيع {{ c.salesRate }}% · تحصيل {{ c.collectionRate }}% · {{ c.commission | currency:'EGP' }} · {{ c.paid ? 'اتصرفت' : 'لسه ماتصرفتش' }} · {{ c.closedBy.name }}</span>
+            <button class="text-vibrant-coral-400" (click)="cancelClosing(c.id)">إلغاء التقفيل</button>
+          </div>
+        }
+        @if (r.rep.open; as o) {
+          <p>لسه ماتقفلش: مبيعات {{ o.netSales | currency:'EGP' }} · تحصيل {{ o.collected | currency:'EGP' }}</p>
+          @if (o.netSales !== 0 || o.collected !== 0) {
+            <button class="btn-primary" (click)="closeCommission(r.rep.name, +r.key, o.netSales, o.collected)">{{ +r.key < currentYear ? 'تقفيل السنة' : 'صرف أرباح' }}</button>
+            @if (r.rep.isActive && +r.key === currentYear) { <button class="btn-outline text-vibrant-coral-400" (click)="closeCommission(r.rep.name, +r.key, o.netSales, o.collected, true)">إنهاء الخدمة</button> }
+          }
+        }
+      </div>
+      }
       <div class="card">
         <p class="text-sm text-stormy-teal">خزنة المندوب (دلوقتي)</p>
         <p class="mt-2 text-xl font-bold tabular-nums">
@@ -373,7 +399,7 @@
               <tr>
                 <th scope="col" class="px-4 py-3 font-semibold">الصنف</th>
                 <th scope="col" class="px-4 py-3 font-semibold">الكمية</th>
-                <th scope="col" class="px-4 py-3 font-semibold">القيمة (بسعر البيع)</th>
+                <th scope="col" class="px-4 py-3 font-semibold">القيمة (بسعر الليستة)</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-stormy-teal-900">

@@ -25,6 +25,18 @@ export class ReturnsService {
     return this.http.post<ApiResponse<SalesReturn>>(this.url, data).pipe(map(({ data }) => data));
   }
 
+  approveReturn(id: string): Observable<SalesReturn> {
+    return this.http
+      .patch<ApiResponse<SalesReturn>>(`${this.url}/${id}/approve`, {})
+      .pipe(map(({ data }) => data));
+  }
+
+  rejectReturn(id: string, reason: string): Observable<SalesReturn> {
+    return this.http
+      .patch<ApiResponse<SalesReturn>>(`${this.url}/${id}/reject`, { reason })
+      .pipe(map(({ data }) => data));
+  }
+
   cancelReturn(id: string, reason: string): Observable<SalesReturn> {
     return this.http
       .patch<ApiResponse<SalesReturn>>(`${this.url}/${id}/cancel`, { reason })

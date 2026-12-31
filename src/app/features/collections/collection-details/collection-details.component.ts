@@ -11,6 +11,7 @@ import { UserRole } from '../../../core/auth/auth.models';
 import { AuthService } from '../../../core/auth/auth.service';
 import { httpErrorMessage } from '../../../core/http/http-error';
 import { AttachmentsComponent } from '../../../shared/components/attachments/attachments.component';
+import { OnProgress } from '../../../core/http/upload';
 import { StatusMessageComponent } from '../../../shared/components/status-message/status-message.component';
 import { AttachmentKind, PAYMENT_METHOD_LABELS, PaymentMethod } from '../../invoices/models/invoice.model';
 import { CollectionStatus } from '../models/collection.model';
@@ -42,9 +43,13 @@ export class CollectionDetailsComponent {
 
   protected readonly downloadFn = (attachmentId: string) =>
     this.collectionService.downloadAttachment(this.id(), attachmentId);
-  protected readonly uploadFn = (kind: AttachmentKind, file: File) =>
+  protected readonly uploadFn = (kind: AttachmentKind, file: File, onProgress: OnProgress) =>
     this.collectionService
-      .uploadAttachment(this.id(), kind, file)
+      .uploadAttachment(this.id(), kind, file, onProgress)
+      .pipe(tap((collection) => this.collection.set(collection)));
+  protected readonly removeFn = (attachmentId: string) =>
+    this.collectionService
+      .deleteAttachment(this.id(), attachmentId)
       .pipe(tap((collection) => this.collection.set(collection)));
 
   protected readonly showCancel = signal(false);

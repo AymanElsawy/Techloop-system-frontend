@@ -11,7 +11,7 @@ import { CollectionService } from '../../collections/services/collection.service
 import { TreasuryService } from '../../treasury/services/treasury.service';
 import { ReturnsService } from '../../returns/returns.service';
 import { ReturnStatus } from '../../returns/returns.model';
-import { DEFERRED_LABEL, InvoiceStatus, PAYMENT_METHOD_LABELS, PaymentMethod } from '../../invoices/models/invoice.model';
+import { DEFERRED_LABEL, InvoiceStatus, PAYMENT_METHOD_LABELS, PaymentMethod, isShort } from '../../invoices/models/invoice.model';
 import { CollectionStatus } from '../../collections/models/collection.model';
 import { PRODUCT_UNIT_LABELS } from '../../products/models/product.model';
 import { Company, DOCUMENT_TYPE_LABELS, DocumentType, detailsLink } from '../documents.model';
@@ -23,6 +23,7 @@ interface PrintDoc {
   number: string;
   date: string;
   cancelled: string | null; // cancel reason, or '' when cancelled without one
+  blocked?: string; // shown instead of the sheet when printing is not allowed
   party: { label: string; lines: string[] };
   meta: [string, string][];
   columns: string[];
@@ -56,6 +57,7 @@ export class DocumentPrintComponent {
   });
 
   protected readonly back = computed(() => detailsLink({ type: this.type(), id: this.id() }) ?? ['/documents']);
+  protected readonly canPrint = computed(() => this.doc.hasValue() && !this.doc.value().doc.blocked);
 
   protected print(asPdf: boolean): void {
     const data = this.doc.value();
@@ -110,14 +112,22 @@ export class DocumentPrintComponent {
               ...this.payment(i.paymentMethod, i.chequeNumber, i.chequeDueDate),
               ...(i.dueDate ? [['تاريخ استحقاق الباقي', this.day(i.dueDate)] as [string, string]] : []),
             ],
-            columns: i.discount
-              ? ['#', 'الصنف', 'الوحدة', 'الكمية', 'سعر البيع', 'الخصم', 'الإجمالي']
-              : ['#', 'الصنف', 'الوحدة', 'الكمية', 'سعر البيع', 'الإجمالي'],
+            columns: [
+              '#',
+              'الصنف',
+              'الوحدة',
+              'الكمية',
+              ...(isShort(i) ? ['لم يُسلَّم'] : []), // the customer signs for what they received
+              'سعر البيع',
+              ...(i.discount ? ['الخصم'] : []),
+              'الإجمالي',
+            ],
             rows: i.items.map((it, n) => [
               String(n + 1),
               it.name,
               it.unit ? PRODUCT_UNIT_LABELS[it.unit] : '—',
               this.num(it.quantity),
+              ...(isShort(i) ? [it.shortQuantity ? this.num(it.shortQuantity) : '—'] : []),
               this.money(it.unitPrice),
               ...(i.discount ? [it.discountPercent ? `${it.discountPercent}%` : '—'] : []),
               this.money(it.total),
@@ -135,33 +145,54 @@ export class DocumentPrintComponent {
         );
       case DocumentType.SALE_RETURN:
         return this.returns.getReturn(id).pipe(
-          map((r) => ({
-            title,
-            number: String(r.number),
-            date: this.date(r.createdAt),
-            cancelled: r.status === ReturnStatus.CANCELLED ? (r.cancelReason ?? '') : null,
-            party: {
-              label: 'العميل',
-              lines: [r.customer.name, [r.customer.city, r.customer.governorate].filter(Boolean).join(' - '), r.customer.phone ?? ''].filter(Boolean),
-            },
-            meta: [
-              ['من فاتورة بيع رقم', r.invoice.invoiceNumber],
-              ['سجّله', r.createdBy?.name ?? '—'],
-              ['البضاعة رجعت', r.rep ? `عهدة ${r.rep.name}` : `مخزن ${r.warehouse.name}`],
-            ],
-            columns: ['#', 'الصنف', 'الوحدة', 'الكمية', 'سعر البيع', 'الإجمالي'],
-            rows: r.items.map((it, n) => [
-              String(n + 1),
-              it.name,
-              it.unit ? PRODUCT_UNIT_LABELS[it.unit] : '—',
-              this.num(it.quantity),
-              this.money(it.unitPrice),
-              this.money(it.total),
-            ]),
-            totals: [['إجمالي المرتجع (يخصم من حساب العميل)', this.money(r.total)]],
-            notes: r.notes,
-            signatures: ['توقيع العميل', 'توقيع المستلم'],
-          })),
+          map((r): PrintDoc => {
+            if (r.status === ReturnStatus.PENDING || r.status === ReturnStatus.REJECTED) {
+              return {
+                title,
+                number: String(r.number),
+                date: this.date(r.createdAt),
+                cancelled: null,
+                blocked:
+                  r.status === ReturnStatus.PENDING
+                    ? 'المرتجع ده مستني موافقة الإدارة، مش ممكن يتطبع قبل الموافقة.'
+                    : 'المرتجع ده اترفض، مش ممكن يتطبع.',
+                party: { label: '', lines: [] },
+                meta: [],
+                columns: [],
+                rows: [],
+                totals: [],
+                notes: null,
+                signatures: ['', ''],
+              };
+            }
+            return {
+              title,
+              number: String(r.number),
+              date: this.date(r.createdAt),
+              cancelled: r.status === ReturnStatus.CANCELLED ? (r.cancelReason ?? '') : null,
+              party: {
+                label: 'العميل',
+                lines: [r.customer.name, [r.customer.city, r.customer.governorate].filter(Boolean).join(' - '), r.customer.phone ?? ''].filter(Boolean),
+              },
+              meta: [
+                ['من فاتورة بيع رقم', r.invoice.invoiceNumber],
+                ['سجّله', r.createdBy?.name ?? '—'],
+                ['البضاعة رجعت', r.rep ? `عهدة ${r.rep.name}` : `مخزن ${r.warehouse.name}`],
+              ],
+              columns: ['#', 'الصنف', 'الوحدة', 'الكمية', 'سعر البيع', 'الإجمالي'],
+              rows: r.items.map((it, n) => [
+                String(n + 1),
+                it.name,
+                it.unit ? PRODUCT_UNIT_LABELS[it.unit] : '—',
+                this.num(it.quantity),
+                this.money(it.unitPrice),
+                this.money(it.total),
+              ]),
+              totals: [['إجمالي المرتجع (يخصم من حساب العميل)', this.money(r.total)]],
+              notes: r.notes,
+              signatures: ['توقيع العميل', 'توقيع المستلم'],
+            };
+          }),
         );
       case DocumentType.COLLECTION:
         return this.collections.getCollection(id).pipe(

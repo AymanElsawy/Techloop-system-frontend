@@ -16,7 +16,7 @@ import { ProductService } from '../services/product.service';
   imports: [CurrencyPipe, DatePipe, RouterLink, StatusMessageComponent],
   template: `
     <section class="space-y-6">
-      <a routerLink="/inventory/products" class="text-sm text-stormy-teal hover:underline">→ الأصناف</a>
+      <a routerLink="/inventory/products" class="back-link">→ الأصناف</a>
       @if (product.isLoading() || movements.isLoading()) {
         <app-status-message type="loading" message="جاري التحميل..." />
       } @else if (product.error() || movements.error()) {
@@ -44,7 +44,7 @@ import { ProductService } from '../services/product.service';
             <dd class="mt-1 font-semibold">{{ p.quantity }}</dd>
           </div>
           <div>
-            <dt class="text-sm text-stormy-teal">سعر البيع</dt>
+            <dt class="text-sm text-stormy-teal">سعر الليستة</dt>
             <dd class="mt-1 font-semibold">{{ p.price | currency: 'EGP' : 'symbol' : '1.0-2' }}</dd>
           </div>
           <div>

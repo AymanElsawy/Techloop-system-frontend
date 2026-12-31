@@ -139,8 +139,8 @@ export class TargetsPrintComponent {
             title: 'التارجت والعمولة',
             columns: ['البند', 'التارجت', 'المحقق', 'الإنجاز', 'نسبة العمولة', 'العمولة'],
             rows: [
-              ['صافي المبيعات', this.target(r.salesGoal), this.money(r.netSales), this.pct(r.salesProgress), this.rate(r.salesCommissionRate), this.money(r.salesCommission)],
-              ['التحصيل', this.target(r.collectionGoal), this.money(r.collected), this.pct(r.collectionProgress), this.rate(r.collectionCommissionRate), this.money(r.collectionCommission)],
+              ['صافي المبيعات', this.target(r.salesGoal), this.money(r.netSales), this.pct(r.salesProgress)],
+              ['التحصيل', this.target(r.collectionGoal), this.money(r.collected), this.pct(r.collectionProgress)],
             ],
             total: ['الإجمالي', '', '', '', '', this.money(r.commission)],
           },

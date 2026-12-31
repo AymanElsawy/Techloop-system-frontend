@@ -11,6 +11,7 @@ import { ApiResponse } from '../../core/models/api-response';
 import { UserRole } from '../../core/auth/auth.models';
 import { AuthService } from '../../core/auth/auth.service';
 import { StatusMessageComponent } from '../../shared/components/status-message/status-message.component';
+import { TargetBarComponent } from '../../shared/components/target-bar/target-bar.component';
 import { PaymentMethod } from '../invoices/models/invoice.model';
 import { BUCKET_LABELS } from '../treasury/models/treasury.model';
 import {
@@ -22,6 +23,14 @@ import { DepositStatus } from '../treasury/models/treasury.model';
 
 type Ref = { id: string; name: string };
 type Money = { total: number; count: number };
+type TargetGoals = {
+  salesGoal: number | null;
+  netSales: number;
+  salesProgress: number | null;
+  collectionGoal: number | null;
+  collected: number;
+  collectionProgress: number | null;
+};
 
 /** GET /dashboard. Manager-only parts are missing for reps and the other way round. */
 interface Dashboard {
@@ -77,6 +86,7 @@ interface Dashboard {
   // Sales rep
   cashBox?: { total: number; count: number };
   custody?: { items: number; quantity: number };
+  targets?: { month: TargetGoals | null; year: TargetGoals | null } | null;
   // Managers
   treasury?: {
     total: number;
@@ -95,6 +105,8 @@ interface Dashboard {
     }[];
   };
   suppliers?: { debt: number; count: number };
+  returns?: { pending: number };
+  invoices?: { short: number };
   reps?: {
     id: string;
     name: string;
@@ -106,7 +118,6 @@ interface Dashboard {
     cashHeld: number;
     salesProgress: number | null;
     collectionProgress: number | null;
-    commission: number;
     yearSalesProgress: number | null;
     yearCollectionProgress: number | null;
   }[];
@@ -116,7 +127,7 @@ const dayKey = (d: Date) => d.toLocaleDateString('en-CA'); // YYYY-MM-DD, local 
 
 @Component({
   selector: 'app-dashboard',
-  imports: [CurrencyPipe, DatePipe, DecimalPipe, RouterLink, StatusMessageComponent],
+  imports: [CurrencyPipe, DatePipe, DecimalPipe, RouterLink, StatusMessageComponent, TargetBarComponent],
   templateUrl: './dashboard.component.html',
 })
 export class DashboardComponent {
@@ -161,6 +172,28 @@ export class DashboardComponent {
     }));
   });
 
+  /** Sales rep's current month / year goals (no commission); hidden when none are set. */
+  protected readonly myTargets = computed(() => {
+    const t = this.data.value()?.targets;
+    if (!t) return null;
+    const section = (title: string, g: TargetGoals | null) => {
+      if (!g) return null;
+      const items = [
+        ...(g.salesGoal !== null && g.salesProgress !== null
+          ? [{ label: 'المبيعات', value: g.netSales, goal: g.salesGoal, progress: g.salesProgress }]
+          : []),
+        ...(g.collectionGoal !== null && g.collectionProgress !== null
+          ? [{ label: 'التحصيل', value: g.collected, goal: g.collectionGoal, progress: g.collectionProgress }]
+          : []),
+      ];
+      return items.length ? { title, items } : null;
+    };
+    const sections = [section('الشهر', t.month), section('السنة', t.year)].filter(
+      (s): s is NonNullable<typeof s> => !!s,
+    );
+    return sections.length ? sections : null;
+  });
+
   /** Best 5 reps by sales; the full list is on /targets. Null hides the card (reps, or no active reps). */
   protected readonly topReps = computed(() => {
     const reps = this.data.value()?.reps;
@@ -189,6 +222,8 @@ export class DashboardComponent {
       ((d.treasury?.withReps ?? 0) > 0 ||
         d.cheques.length > 0 ||
         (this.isManager && d.customers.pendingApproval > 0) ||
+        (this.isManager && (d.returns?.pending ?? 0) > 0) ||
+        (d.invoices?.short ?? 0) > 0 ||
         !!d.stock?.lowStock.length)
     );
   });

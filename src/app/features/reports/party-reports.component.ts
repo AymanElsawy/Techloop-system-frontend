@@ -45,7 +45,7 @@ const LINE_LINKS: Partial<Record<ReportLine['kind'], string>> = {
       <div class="sm:col-span-2">
         @if (selected()) {
           <span class="form-label">التقرير</span>
-          <button type="button" class="btn-outline" (click)="selected.set(null)">→ {{ isCustomers() ? 'كل العملاء' : 'كل الموردين' }}</button>
+          <button type="button" class="btn-primary text-soft-apricot-800 dark:text-black" (click)="selected.set(null)">→ {{ isCustomers() ? 'كل العملاء' : 'كل الموردين' }}</button>
         } @else {
           <label for="party-search" class="form-label">بحث</label>
           <input id="party-search" class="form-input" [placeholder]="isCustomers() ? 'اسم العميل' : 'اسم المورد'" [value]="search()" (input)="search.set($any($event.target).value)" />

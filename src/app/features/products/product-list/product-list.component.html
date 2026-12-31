@@ -71,7 +71,7 @@
           <tr>
             <th scope="col" class="px-4 py-3 font-semibold">الصنف</th>
             <th scope="col" class="px-4 py-3 font-semibold">الوحدة</th>
-            <th scope="col" class="px-4 py-3 font-semibold">سعر البيع</th>
+            <th scope="col" class="px-4 py-3 font-semibold">سعر الليستة</th>
             @if (isManager) {
               <th scope="col" class="px-4 py-3 font-semibold">سعر الشراء</th>
               <th scope="col" class="px-4 py-3 font-semibold">متوسط سعر الشراء</th>
@@ -126,6 +126,9 @@
                 <span class="font-semibold">{{ p.quantity }}</span>
                 @if (isLowStock(p)) {
                   <span class="ms-1 rounded-full bg-soft-apricot-800 px-2 py-0.5 text-xs font-medium text-soft-apricot-200">منخفضة</span>
+                }
+                @if (p.needed) {
+                  <span class="ms-1 whitespace-nowrap rounded-full bg-soft-apricot-800 px-2 py-0.5 text-xs font-medium text-soft-apricot-200">يحتاج عدد {{ p.needed }} للتغطية</span>
                 }
               </td>
               <td class="whitespace-nowrap px-4 py-3">

@@ -1,9 +1,9 @@
 <section class="space-y-4">
   <div class="flex flex-wrap items-center justify-between gap-3 print:hidden">
-    <a [routerLink]="back()" class="text-sm text-stormy-teal hover:underline">→ رجوع</a>
+    <a [routerLink]="back()" class="back-link">→ رجوع</a>
     <div class="flex gap-2">
-      <button type="button" class="btn-outline" (click)="print(true)" [disabled]="!doc.hasValue()">تصدير PDF</button>
-      <button type="button" class="btn-primary" (click)="print(false)" [disabled]="!doc.hasValue()">طباعة</button>
+      <button type="button" class="btn-outline" (click)="print(true)" [disabled]="!canPrint()">تصدير PDF</button>
+      <button type="button" class="btn-primary" (click)="print(false)" [disabled]="!canPrint()">طباعة</button>
     </div>
   </div>
   <p class="text-xs text-stormy-teal print:hidden">للـ PDF: اختار "Save as PDF / حفظ كـ PDF" من نافذة الطباعة. المقاس A4.</p>
@@ -13,6 +13,9 @@
   } @else if (doc.error()) {
     <app-status-message type="error" message="حدث خطأ أثناء تحميل المستند." (retry)="doc.reload()" />
   } @else if (doc.value(); as v) {
+    @if (v.doc.blocked; as msg) {
+      <app-status-message type="empty" [message]="msg" />
+    } @else {
     <!-- The sheet uses fixed black/white/gray so it prints the same in light and dark mode. -->
     <article
       class="sheet relative mx-auto flex min-h-[297mm] w-full max-w-[210mm] flex-col bg-white p-[14mm] text-[13px] leading-relaxed text-black shadow-lg print:min-h-0 print:max-w-none print:p-0 print:shadow-none"
@@ -120,5 +123,6 @@
         </footer>
       </div>
     </article>
+    }
   }
 </section>

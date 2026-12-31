@@ -28,6 +28,15 @@ export const BALANCES_FIXED = 'BALANCES_FIXED';
 /** طلب عهدة: a rep asked for goods (`party` = the rep); CUSTODY_REJECTED tells the rep it was rejected. */
 export const CUSTODY_REQUEST = 'CUSTODY_REQUEST';
 export const CUSTODY_REJECTED = 'CUSTODY_REJECTED';
+/** To the rep: management counted their custody; `docId` is the ADJUST movement. */
+export const CUSTODY_COUNTED = 'CUSTODY_COUNTED';
+/** Return approval: a rep created a return (`party` = customer, `amount`); RETURN_REJECTED tells the rep. */
+export const RETURN_REQUEST = 'RETURN_REQUEST';
+export const RETURN_REJECTED = 'RETURN_REJECTED';
+/** An invoice sold more than was available (to managers), and later goods covered it (seller + managers, no
+ *  actor). `docId` is the invoice, `party` the customer, `quantity` what's still missing (0 = all covered). */
+export const INVOICE_SHORT = 'INVOICE_SHORT';
+export const INVOICE_COVERED = 'INVOICE_COVERED';
 export type NotificationType =
   | DocumentType
   | typeof SUPPLIER_PAYMENT
@@ -42,7 +51,12 @@ export type NotificationType =
   | typeof SUPPLIER_CHEQUE_DUE
   | typeof BALANCES_FIXED
   | typeof CUSTODY_REQUEST
-  | typeof CUSTODY_REJECTED;
+  | typeof CUSTODY_REJECTED
+  | typeof CUSTODY_COUNTED
+  | typeof RETURN_REQUEST
+  | typeof RETURN_REJECTED
+  | typeof INVOICE_SHORT
+  | typeof INVOICE_COVERED;
 
 type Ref = { id: string; name: string } | null;
 
@@ -58,7 +72,7 @@ export interface AppNotification {
   /** Customer, rep, supplier, or product. */
   party: Ref;
   amount: number | null;
-  /** Stock alerts: total left. BALANCES_FIXED: how many were fixed. */
+  /** INVOICE_SHORT / INVOICE_COVERED: still missing. Stock alerts: total left. BALANCES_FIXED: how many were fixed. */
   quantity: number | null;
   /** EXPIRY_SOON. */
   expiryDate: string | null;
@@ -83,11 +97,18 @@ export const NOTIFICATION_LABELS: Record<NotificationType, string> = {
   [BALANCES_FIXED]: 'مراجعة الأرصدة',
   [CUSTODY_REQUEST]: 'طلب عهدة',
   [CUSTODY_REJECTED]: 'اترفض طلب العهدة',
+  [CUSTODY_COUNTED]: 'الإدارة جردت عهدتك',
+  [RETURN_REQUEST]: 'مرتجع مستني موافقتك',
+  [RETURN_REJECTED]: 'اترفض المرتجع',
+  [INVOICE_SHORT]: 'فاتورة فيها كمية ناقصة',
+  [INVOICE_COVERED]: 'اتغطت الكمية الناقصة',
 };
 
 export function notificationTitle(n: AppNotification): string {
   if (n.type === EXPIRY_SOON && n.expiryDate && new Date(n.expiryDate) < new Date()) return 'صنف صلاحيته انتهت';
   if (n.type === BALANCES_FIXED) return `مراجعة الأرصدة: اتصلّح رصيد ${n.quantity} حساب`;
+  if (n.type === INVOICE_COVERED)
+    return `فاتورة ${n.number}: ${n.quantity ? `اتغطى جزء، ولسه ناقص ${n.quantity}` : NOTIFICATION_LABELS[n.type]}`;
   return `${n.cancelled ? 'إلغاء ' : ''}${NOTIFICATION_LABELS[n.type]}${n.number ? ` ${n.number}` : ''}`;
 }
 
@@ -96,11 +117,14 @@ export function notificationLink(n: AppNotification): string[] | null {
   if (n.type === CHEQUE_DUE) return ['/treasury'];
   if (n.type === BALANCES_FIXED) return ['/audit-log'];
   if (n.type === CUSTODY_REQUEST || n.type === CUSTODY_REJECTED) return ['/inventory/requests'];
+  if (n.type === RETURN_REQUEST || n.type === RETURN_REJECTED) return ['/returns', n.docId];
+  if (n.type === INVOICE_SHORT || n.type === INVOICE_COVERED) return ['/invoices', n.docId];
   if (n.type === SUPPLIER_PAYMENT || n.type === SUPPLIER_CHEQUE_DUE) return ['/suppliers', n.docId];
   if (n.type === VISIT) return ['/visits', n.docId];
   if (n.type === REP_EXPENSE) return ['/treasury'];
   if (n.type === LOW_STOCK || n.type === EXPIRY_SOON) return ['/inventory/products', n.docId, 'edit'];
-  if (n.type === DocumentType.ISSUE || n.type === DocumentType.RETURN) return ['/inventory/movements', n.docId];
+  if (n.type === DocumentType.ISSUE || n.type === DocumentType.RETURN || n.type === CUSTODY_COUNTED)
+    return ['/inventory/movements', n.docId];
   return detailsLink({ type: n.type, id: n.docId }) ?? ['/documents', n.type, n.docId];
 }
 

@@ -58,13 +58,16 @@ export class ReturnFormComponent {
     stream: ({ params }) => this.returns.getReturns({ invoiceId: params }),
   });
 
-  /** Per line: what was sold, what was already returned, and what can still come back. */
+  /** Per line: what was sold, what was already returned, what can still come back, and net unit price. */
   protected readonly lines = computed(() => {
     const inv = this.invoice();
     const returned = returnedByProduct(this.previous.value() ?? []);
     return (inv?.items ?? []).map((i) => {
       const done = returned.get(i.product) ?? 0;
-      return { ...i, returned: done, left: i.quantity - done };
+      const price = round2(i.unitPrice * (1 - (i.discountPercent ?? 0) / 100));
+      // Only what was handed over can come back.
+      const delivered = i.quantity + (i.bonusQuantity ?? 0) - (i.shortQuantity ?? 0);
+      return { ...i, price, returned: done, left: Math.max(Math.min(i.quantity, delivered) - done, 0) };
     });
   });
   /** productId -> quantity to return; reset when the invoice changes. */
@@ -76,7 +79,7 @@ export class ReturnFormComponent {
   protected readonly notes = signal('');
 
   protected readonly total = computed(() =>
-    round2(this.lines().reduce((s, l) => s + (this.quantities()[l.product] ?? 0) * l.unitPrice, 0)),
+    round2(this.lines().reduce((s, l) => s + (this.quantities()[l.product] ?? 0) * l.price, 0)),
   );
   protected readonly invalid = computed(() =>
     this.lines().some((l) => (this.quantities()[l.product] ?? 0) > l.left),

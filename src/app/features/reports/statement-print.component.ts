@@ -57,7 +57,7 @@ export function whatsappNumber(phone: string | null): string | null {
   template: `
     <section class="space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <a routerLink="/reports" class="text-sm text-stormy-teal hover:underline">→ رجوع للتقارير</a>
+        <a routerLink="/reports" class="back-link">→ رجوع للتقارير</a>
         <div class="flex flex-wrap gap-2">
           @if (doc.value(); as v) {
             @if (whatsappLink(v.report); as wa) {

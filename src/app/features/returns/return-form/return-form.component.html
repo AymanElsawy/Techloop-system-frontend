@@ -1,13 +1,16 @@
 <section class="mx-auto max-w-3xl space-y-6">
-  <a [routerLink]="['/customers', id()]" class="text-sm text-stormy-teal hover:underline">→ العودة إلى العميل</a>
+  <a [routerLink]="['/customers', id()]" class="back-link">→ العودة إلى العميل</a>
   <div>
     <h1 class="text-2xl font-bold">فاتورة مرتجع</h1>
     @if (customer.value(); as c) {
       <p class="mt-1 text-stormy-teal">{{ c.name }} · {{ c.governorate }}</p>
     }
     <p class="mt-1 text-sm text-stormy-teal">
-      قيمة المرتجع بتتخصم من مديونية العميل.
-      {{ isManager ? 'البضاعة بترجع للمخزن اللي تختاره.' : 'البضاعة بترجع لعهدتك.' }}
+      @if (isManager) {
+        قيمة المرتجع بتتخصم من مديونية العميل. البضاعة بترجع للمخزن اللي تختاره.
+      } @else {
+        المرتجع بيستنى موافقة الإدارة. المديونية بتنزل والبضاعة بتدخل عهدتك بعد الموافقة.
+      }
     </p>
   </div>
 
@@ -70,8 +73,8 @@
               @let q = quantities()[l.product] ?? 0;
               <tr>
                 <td class="px-4 py-2 font-medium">{{ l.name }}</td>
-                <td class="px-4 py-2">{{ l.unitPrice | currency: 'EGP' : 'symbol' : '1.0-2' }}</td>
-                <td class="px-4 py-2">{{ l.quantity }}</td>
+                <td class="px-4 py-2">{{ l.price | currency: 'EGP' : 'symbol' : '1.0-2' }}</td>
+                <td class="px-4 py-2">{{ l.quantity }}{{ l.shortQuantity ? ' (لسه ' + l.shortQuantity + ' ماتسلموش)' : '' }}</td>
                 <td class="px-4 py-2">{{ l.returned || '—' }}</td>
                 <td class="px-4 py-2">
                   @if (l.left > 0) {
@@ -88,10 +91,10 @@
                     />
                     <p class="mt-1 text-xs" [class]="q > l.left ? 'text-vibrant-coral-400' : 'text-stormy-teal'">المتاح {{ l.left }}</p>
                   } @else {
-                    <span class="text-xs text-stormy-teal">اترجع كله</span>
+                    <span class="text-xs text-stormy-teal">{{ l.returned ? 'اترجع كله' : 'لسه ماتسلمش' }}</span>
                   }
                 </td>
-                <td class="px-4 py-2 whitespace-nowrap">{{ q ? (q * l.unitPrice | currency: 'EGP' : 'symbol' : '1.0-2') : '—' }}</td>
+                <td class="px-4 py-2 whitespace-nowrap">{{ q ? (q * l.price | currency: 'EGP' : 'symbol' : '1.0-2') : '—' }}</td>
               </tr>
             }
           </tbody>

@@ -1,4 +1,4 @@
-import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { DatePipe } from '../../../shared/date.pipe';
 import { Router, RouterLink } from '@angular/router';
@@ -48,7 +48,10 @@ export class DocumentListComponent {
   protected readonly partyLabels = PARTY_LABELS;
   protected readonly detailsLink = detailsLink;
 
-  protected readonly type = signal<DocumentType | ''>('');
+  /** Query param: initial document type filter. */
+  readonly initialType = input<DocumentType | ''>('', { alias: 'type' });
+
+  protected readonly type = linkedSignal<DocumentType | ''>(() => this.initialType() || '');
   protected readonly from = signal('');
   protected readonly to = signal('');
   protected readonly search = signal('');

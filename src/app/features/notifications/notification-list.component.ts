@@ -7,7 +7,7 @@ import { tap } from 'rxjs';
 import { PagerComponent } from '../../shared/components/pager/pager.component';
 import { StatusMessageComponent } from '../../shared/components/status-message/status-message.component';
 import { pagedResource } from '../../shared/paged';
-import { BALANCES_FIXED, NotificationsService, notificationLink, notificationTitle } from './notifications.service';
+import { BALANCES_FIXED, INVOICE_COVERED, INVOICE_SHORT, NotificationsService, notificationLink, notificationTitle } from './notifications.service';
 
 /** /notifications — latest changes; opening the page marks them all read. */
 @Component({
@@ -42,8 +42,8 @@ import { BALANCES_FIXED, NotificationsService, notificationLink, notificationTit
                       @if (n.amount !== null) {
                         {{ n.amount | currency: 'EGP' : 'symbol' : '1.0-2' }} ·
                       }
-                      @if (n.quantity !== null && n.type !== balancesFixed) {
-                        الباقي {{ n.quantity }} ·
+                      @if (n.quantity !== null && !quantityInTitle.includes(n.type)) {
+                        {{ n.type === invoiceShort ? 'ناقص' : 'الباقي' }} {{ n.quantity }} ·
                       }
                       @if (n.expiryDate) {
                         الصلاحية {{ n.expiryDate | date: 'd/M/y' }} ·
@@ -75,7 +75,8 @@ export class NotificationListComponent {
   private readonly notifications = inject(NotificationsService);
 
   protected readonly title = notificationTitle;
-  protected readonly balancesFixed = BALANCES_FIXED;
+  protected readonly quantityInTitle: string[] = [BALANCES_FIXED, INVOICE_COVERED];
+  protected readonly invoiceShort = INVOICE_SHORT;
   protected readonly link = notificationLink;
   // The list keeps showing what was unread; the server marks everything read once a page with unread ones loads.
   protected readonly list = pagedResource(

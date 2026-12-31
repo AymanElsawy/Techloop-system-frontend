@@ -18,10 +18,12 @@ export interface Product {
   name: string;
   code: string | null;
   unit: ProductUnit | null;
-  /** سعر البيع: only the default price on a new invoice line. */
+  /** سعر الليستة: only the default price on a new invoice line. */
   price: number;
   /** Total stock across all warehouses and rep custody (read-only, computed by the API). */
   quantity: number;
+  /** What invoices sold while it was unavailable still miss (read-only). */
+  needed: number;
   /** Purchase costs (managers only; absent for reps). Weighted moving average over total stock. */
   avgCost?: number | null;
   /** سعر الشراء: set on the product form or by the last warehouse receipt. */
@@ -52,6 +54,7 @@ export type ProductInput = Omit<
   Product,
   | 'id'
   | 'quantity'
+  | 'needed'
   | 'avgCost'
   | 'lastSupplier'
   | 'lastPurchaseAt'

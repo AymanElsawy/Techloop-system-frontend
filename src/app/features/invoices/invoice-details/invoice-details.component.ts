@@ -1,6 +1,7 @@
 import { DepositBadgeComponent } from '../../treasury/deposit-badge/deposit-badge.component';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { DatePipe } from '../../../shared/date.pipe';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -11,9 +12,11 @@ import { UserRole } from '../../../core/auth/auth.models';
 import { AuthService } from '../../../core/auth/auth.service';
 import { httpErrorMessage } from '../../../core/http/http-error';
 import { AttachmentsComponent } from '../../../shared/components/attachments/attachments.component';
+import { OnProgress } from '../../../core/http/upload';
 import { StatusMessageComponent } from '../../../shared/components/status-message/status-message.component';
+import { warehouseLabel } from '../../inventory/models/inventory.model';
 import { PRODUCT_UNIT_LABELS } from '../../products/models/product.model';
-import { AttachmentKind, DEFERRED_LABEL, InvoiceStatus, PAYMENT_METHOD_LABELS, PaymentMethod } from '../models/invoice.model';
+import { AttachmentKind, DEFERRED_LABEL, InvoiceStatus, PAYMENT_METHOD_LABELS, PaymentMethod, belowList, isShort } from '../models/invoice.model';
 import { InvoiceService } from '../services/invoice.service';
 
 @Component({
@@ -31,6 +34,9 @@ export class InvoiceDetailsComponent {
   protected readonly PaymentMethod = PaymentMethod;
   protected readonly methodLabels = PAYMENT_METHOD_LABELS;
   protected readonly unitLabels = PRODUCT_UNIT_LABELS;
+  protected readonly belowList = belowList;
+  protected readonly isShort = isShort;
+  protected readonly warehouseLabel = warehouseLabel;
   protected readonly isManager = inject(AuthService).hasRole(UserRole.OWNER, UserRole.ADMIN);
 
   protected readonly invoice = rxResource({
@@ -43,8 +49,14 @@ export class InvoiceDetailsComponent {
 
   protected readonly downloadFn = (attachmentId: string) =>
     this.invoiceService.downloadAttachment(this.id(), attachmentId);
-  protected readonly uploadFn = (kind: AttachmentKind, file: File) =>
-    this.invoiceService.uploadAttachment(this.id(), kind, file).pipe(tap((invoice) => this.invoice.set(invoice)));
+  protected readonly uploadFn = (kind: AttachmentKind, file: File, onProgress: OnProgress) =>
+    this.invoiceService
+      .uploadAttachment(this.id(), kind, file, onProgress)
+      .pipe(tap((invoice) => this.invoice.set(invoice)));
+  protected readonly removeFn = (attachmentId: string) =>
+    this.invoiceService
+      .deleteAttachment(this.id(), attachmentId)
+      .pipe(tap((invoice) => this.invoice.set(invoice)));
 
   // Cancel
   protected readonly showCancel = signal(false);
@@ -72,7 +84,13 @@ export class InvoiceDetailsComponent {
       },
       error: (err: unknown) => {
         this.cancelling.set(false);
-        this.cancelError.set(httpErrorMessage(err));
+        this.cancelError.set(
+          err instanceof HttpErrorResponse &&
+            err.status === 400 &&
+            /Cancel the returns/.test(err.error?.message ?? '')
+            ? 'الغي المرتجعات أو ارفض المستني منها الأول.'
+            : httpErrorMessage(err),
+        );
       },
     });
   }

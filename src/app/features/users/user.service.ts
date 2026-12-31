@@ -27,8 +27,6 @@ export interface RepTargets {
   collectionTarget: number | null;
   yearlySalesTarget: number | null;
   yearlyCollectionTarget: number | null;
-  salesCommissionRate: number;
-  collectionCommissionRate: number;
 }
 
 /**
@@ -47,10 +45,14 @@ export interface TargetRow extends RepTargets {
   collected: number;
   salesProgress: number | null;
   collectionProgress: number | null;
-  salesCommission: number;
-  collectionCommission: number;
+  closings: CommissionClosing[];
+  open: { netSales: number; collected: number } | null;
+  closingState: 'OPEN' | 'CHANGED' | 'CLOSED' | null;
   commission: number;
 }
+
+export interface CommissionClosing { id: string; netSales: number; collected: number; salesRate: number; collectionRate: number; commission: number; endsService: boolean; paid: boolean; closedBy: { id: string; name: string }; closedAt: string; }
+export interface CloseCommissionInput { year: number; salesRate: number; collectionRate: number; commission: number; payFrom?: PaymentMethod; endService?: boolean; }
 
 type Doc = { id: string; createdAt: string; customer: { id: string; name: string } };
 
@@ -139,6 +141,13 @@ export class UserService {
 
   setTargets(id: string, targets: RepTargets): Observable<ManagedUser> {
     return this.http.patch<ApiResponse<ManagedUser>>(`${this.url}/${id}`, targets).pipe(map(({ data }) => data));
+  }
+
+  closeCommission(id: string, input: CloseCommissionInput): Observable<unknown> {
+    return this.http.post<ApiResponse<unknown>>(`${this.url}/targets/${id}/closings`, input).pipe(map(({ data }) => data));
+  }
+  cancelClosing(id: string, reason: string): Observable<unknown> {
+    return this.http.post<ApiResponse<unknown>>(`${this.url}/targets/closings/${id}/cancel`, { reason }).pipe(map(({ data }) => data));
   }
 
   setPassword(id: string, password: string): Observable<ManagedUser> {

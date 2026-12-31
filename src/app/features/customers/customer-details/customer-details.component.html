@@ -1,5 +1,5 @@
 <section class="space-y-6">
-  <a routerLink="/customers" class="text-sm text-stormy-teal hover:underline">→ العودة إلى العملاء</a>
+  <a routerLink="/customers" class="back-link">→ العودة إلى العملاء</a>
 
   @if (customer.isLoading() && !customer.hasValue()) {
     <app-status-message type="loading" message="جاري تحميل بيانات العميل..." />
@@ -207,13 +207,17 @@
             </thead>
             <tbody class="divide-y divide-stormy-teal-900">
               @for (line of statementRows(); track line.kind + line.id) {
-                <tr class="cursor-pointer transition hover:bg-alabaster-grey-800" [class.opacity-60]="line.cancelled" (click)="openLine(line)">
+                <tr class="cursor-pointer transition hover:bg-alabaster-grey-800" [class.opacity-60]="line.cancelled && line.status !== ReturnStatus.PENDING" (click)="openLine(line)">
                   <td class="whitespace-nowrap px-4 py-3">{{ line.date | date: 'd MMM y' }}</td>
                   <td class="px-4 py-3">
                     <a [routerLink]="lineLink(line)" class="font-semibold hover:text-stormy-teal hover:underline">
                       {{ lineLabels[line.kind] }} <span dir="ltr">{{ line.number }}</span>
                     </a>
-                    @if (line.cancelled) {
+                    @if (line.status === ReturnStatus.PENDING) {
+                      <span class="ms-1 whitespace-nowrap rounded-full bg-soft-apricot-800 px-2 py-0.5 text-xs font-medium text-soft-apricot-200">مستني الموافقة</span>
+                    } @else if (line.status === ReturnStatus.REJECTED) {
+                      <span class="ms-1 rounded-full bg-vibrant-coral-900 px-2 py-0.5 text-xs font-medium text-vibrant-coral-300">مرفوض</span>
+                    } @else if (line.cancelled) {
                       <span class="ms-1 rounded-full bg-vibrant-coral-900 px-2 py-0.5 text-xs font-medium text-vibrant-coral-300">ملغاة</span>
                     } @else if (line.bounced) {
                       <span class="ms-1 whitespace-nowrap rounded-full bg-vibrant-coral-900 px-2 py-0.5 text-xs font-medium text-vibrant-coral-300">شيك مرتد</span>

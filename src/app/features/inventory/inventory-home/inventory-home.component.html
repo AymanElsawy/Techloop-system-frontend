@@ -90,7 +90,7 @@
       <div class="grid gap-6 lg:grid-cols-2">
         @for (block of [
           { title: 'عهدتي', rows: s.custody, empty: 'لا توجد بضاعة في عهدتك.', show: true },
-          { title: warehouseLabel(s.warehouse?.name ?? ''), rows: s.warehouseStock, empty: 'المخزن فارغ.', show: !!s.warehouse },
+          { title: warehouseLabel(s.warehouse?.name ?? ''), rows: s.products, empty: 'لا توجد أصناف بعد.', show: !!s.warehouse },
         ]; track block.title) {
           @if (block.show) {
           <div class="card p-0">
@@ -115,7 +115,12 @@
                           <span class="text-xs text-stormy-teal">({{ unitLabels[row.product.unit] }})</span>
                         }
                       </td>
-                      <td class="px-4 py-2.5 font-semibold">{{ row.quantity }}</td>
+                      <td class="px-4 py-2.5 font-semibold">
+                        {{ row.quantity }}
+                        @if (row.needed) {
+                          <span class="ms-1 whitespace-nowrap rounded-full bg-soft-apricot-800 px-2 py-0.5 text-xs font-medium text-soft-apricot-200">يحتاج عدد {{ row.needed }} للتغطية</span>
+                        }
+                      </td>
                     </tr>
                   }
                 </tbody>

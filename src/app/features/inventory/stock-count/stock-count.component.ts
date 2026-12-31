@@ -17,22 +17,28 @@ interface Line {
 /**
  * /inventory/warehouses/:id/count — جرد (managers). Every product in the warehouse with its system quantity;
  * the manager types what was actually counted, and only the differences are saved (with a reason).
+ * With `?repId=` the lines are that rep's custody instead.
  */
 @Component({
   selector: 'app-stock-count',
   imports: [RouterLink, StatusMessageComponent],
   template: `
     <section class="mx-auto max-w-3xl space-y-6">
-      <a [routerLink]="['/inventory/warehouses', id()]" class="text-sm text-stormy-teal hover:underline">→ العودة إلى المخزن</a>
+      <a [routerLink]="['/inventory/warehouses', id()]" class="back-link">→ العودة إلى المخزن</a>
       <div>
-        <h1 class="text-2xl font-bold">جرد {{ details.value()?.warehouse?.name ?? '' }}</h1>
+        <h1 class="text-2xl font-bold">{{ repId() ? 'جرد عهدة ' + (rep()?.rep?.name ?? '') : 'جرد ' + (details.value()?.warehouse?.name ?? '') }}</h1>
         <p class="mt-1 text-stormy-teal">اكتب الكمية الفعلية اللي اتعدّت. الفرق (عجز أو زيادة) بيتسجل كحركة "تسوية جرد" والرصيد بيتظبط عليه.</p>
+        @if (repId()) {
+          <p class="mt-1 text-sm text-stormy-teal">اعمل الجرد والمندوب موجود ومش بيبيع. لو باع بين العدّ والحفظ الفرق هيطلع غلط.</p>
+        }
       </div>
 
       @if (details.isLoading() && !details.hasValue()) {
         <app-status-message type="loading" message="جاري التحميل..." />
       } @else if (details.error() || products.error()) {
         <app-status-message type="error" message="حدث خطأ أثناء التحميل." (retry)="details.reload(); products.reload()" />
+      } @else if (repId() && !rep()) {
+        <app-status-message type="error" message="المندوب ده مش تابع للمخزن ده." (retry)="details.reload()" />
       } @else {
         <div class="card overflow-x-auto p-0">
           <table class="w-full text-right text-sm">
@@ -98,9 +104,12 @@ export class StockCountComponent {
   private readonly productService = inject(ProductService);
 
   readonly id = input.required<string>();
+  readonly repId = input<string>();
 
   protected readonly details = rxResource({ params: () => this.id(), stream: ({ params }) => this.inventory.getWarehouse(params) });
   protected readonly products = rxResource({ stream: () => this.productService.getProducts({ active: true }) });
+
+  protected readonly rep = computed(() => this.details.value()?.reps.find((r) => r.rep.id === this.repId()));
 
   protected readonly lines = signal<Line[]>([]);
   protected readonly reason = signal('');
@@ -116,7 +125,9 @@ export class StockCountComponent {
   constructor() {
     effect(() => {
       const d = this.details.value();
-      if (d) this.lines.set(d.stock.map((s) => ({ productId: s.product.id, name: s.product.name, system: s.quantity, counted: s.quantity })));
+      // A rep that isn't here gets no lines, never the warehouse stock.
+      const rows = this.repId() ? this.rep()?.custody : d?.stock;
+      if (d) this.lines.set((rows ?? []).map((s) => ({ productId: s.product.id, name: s.product.name, system: s.quantity, counted: s.quantity })));
     });
   }
 
@@ -135,6 +146,7 @@ export class StockCountComponent {
     this.error.set(null);
     this.inventory
       .adjust(this.id(), {
+        repId: this.repId(),
         items: this.changed().map((l) => ({ productId: l.productId, counted: l.counted })),
         reason: this.reason().trim(),
       })
